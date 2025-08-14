@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "admins")
 public class Admin extends User {
     @Id
+    //this is id
     @Column(name = "admin_id")
     private int adminId;
     @MapsId // Maps the primary key of this entity to the primary key of the parent (User)
