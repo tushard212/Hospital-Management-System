@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = "admins")
-public class Admin extends User {
+public class Admin {
     @Id
     //this is id
     @Column(name = "admin_id")

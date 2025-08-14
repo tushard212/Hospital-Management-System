@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = "lab_technicians")
-public class LabTechnician extends User {
+public class LabTechnician{
     @Id
     @Column(name = "lab_tech_id")
     private int labTechId;
