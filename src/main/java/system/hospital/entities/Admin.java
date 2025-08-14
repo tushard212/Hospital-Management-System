@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = "admins")
-
 public class Admin  {
     @Id
     //this is id

@@ -29,11 +29,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
-//    @ExceptionHandler(FileStorageException.class)
-//    public ResponseEntity<ApiResponse<Object>> handleFileStorage(FileStorageException ex) {
-//        ApiResponse<Object> response = new ApiResponse<>(500, ex.getMessage(), null);
-//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-//    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGenericException(Exception ex) {

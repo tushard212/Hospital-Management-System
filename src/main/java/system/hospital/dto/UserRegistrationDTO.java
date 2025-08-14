@@ -39,6 +39,8 @@ public class UserRegistrationDTO {
 //    Patient/LabTech)
     private String specialization;
     private String licenseNumber;
+    private String userType;
+    private String departmentName;
 // private Long departmentId; // If department is selected during
 //    registration
 }
