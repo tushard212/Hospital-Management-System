@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -21,5 +23,5 @@ public class TestType {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
     @Column(name = "cost", precision = 10, scale = 2)
-    private Double cost; // Using Double for DECIMAL(10,2)
+    private BigDecimal cost; // Using Double for DECIMAL(10,2)
 }
