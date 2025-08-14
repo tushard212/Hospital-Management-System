@@ -4,13 +4,14 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+//this comment was added
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
 @Table(name = "admins")
-public class Admin {
+
+public class Admin  {
     @Id
     @Column(name = "admin_id")
     private int adminId;

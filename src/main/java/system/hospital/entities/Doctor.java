@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Entity
 @Table(name = "doctors")
-public class Doctor {
+public class Doctor  {
     @Id
     @Column(name = "doctor_id")
     private int doctorId;
