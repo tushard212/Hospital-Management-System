@@ -28,10 +28,10 @@ public class User {
     @Column(name = "username", unique = true, nullable = false, length
             = 50)
     private String username;
-    @Column(name = "password_hash", nullable = false, length = 64)
-    private String passwordHash;
     @Column(name = "password_salt", nullable = false, length = 10)
     private String passwordSalt;
+    @Column(name = "password_hash", nullable = false, length = 64)
+    private String passwordHash;
     @Column(name = "first_name", nullable = false, length = 50)
     private String firstName;
     @Column(name = "last_name", nullable = false, length = 50)

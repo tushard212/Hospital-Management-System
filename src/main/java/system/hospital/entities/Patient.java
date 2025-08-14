@@ -11,7 +11,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Entity
 @Table(name = "patients")
-public class Patient extends User {
+public class Patient{
     @Id
     @Column(name = "patient_id")
     private int patientId;

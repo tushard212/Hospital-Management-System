@@ -35,7 +35,5 @@ public class TestRequest {
     private String status = "Pending";
     @Column(name = "clinical_notes", columnDefinition = "TEXT")
     private String clinicalNotes;
-// Getters and Setters
-//...
 }
 
