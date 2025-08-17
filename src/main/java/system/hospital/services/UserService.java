@@ -21,6 +21,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -123,4 +124,26 @@ public class UserService {
                 .orElseThrow(() -> new NoSuchElementException("Cannot delete. User not found with ID: " + userId));
         userRepository.delete(user);
     }
+    public boolean validateUserCredentials(String username, String rawPassword) {
+        Optional<User> optionalUser = userRepository.findByUsername(username);
+
+        if (!optionalUser.isPresent()) {
+            return false;
+        }
+
+        User user = optionalUser.get();
+
+        if (!user.getIsActive()) {
+            return false;
+        }
+
+        String storedSalt = user.getPasswordSalt(); // Use the stored salt
+        String storedHash = user.getPasswordHash();
+        String newPassword= storedSalt+rawPassword ;
+        String inputHash = Utils.generateHash(newPassword);
+
+        return storedHash.equals(inputHash);
+    }
+
+
 }
