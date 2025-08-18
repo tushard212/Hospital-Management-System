@@ -1,10 +1,12 @@
 package system.hospital.services;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import system.hospital.dto.NotificationDTO;
 import system.hospital.dto.UserRegistrationDTO;
 import system.hospital.dto.UserResponseDTO;
 import system.hospital.entities.*;
@@ -16,15 +18,21 @@ import system.hospital.utility.Utils;
 
 import javax.print.Doc;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+
+
 @Service
 public class UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+
+    @Autowired
+    private ActivityLogService activityLogService;
 
     @Autowired
     private UserRepository userRepository;
@@ -44,9 +52,24 @@ public class UserService {
     @Autowired
     private HospitalDepartmentRepository hospitalDepartmentRepository;
 
+
+    @Autowired
+    private NotificationRepository notificationRepository;
+
+    @Autowired NotificationService notificationService;
+
+
+    @Autowired
+    private HttpServletRequest request;
+
+
+
+//    @Autowired
+//    private NotificationDTO notificationDTO;
+
     // Register a new user
     public UserResponseDTO registerUser(UserRegistrationDTO dto) throws IllegalArgumentException {
-
+        NotificationDTO notificationDTO=null;
         // Validate unique username
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new ResourceAlreadyExistsException("User with username: " + dto.getUsername() + " already exists.");
@@ -90,6 +113,11 @@ public class UserService {
         // Save user only after all validations
         User savedUser = userRepository.save(userToSave);
 
+
+//        activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
+        // Create and save notification
+//        notificationService.createRegistrationNotification(savedUser);
+
         Admin savedAdmin = null;
         Patient savedPatient = null;
         Doctor savedDoctor = null;
@@ -100,6 +128,11 @@ public class UserService {
             admin.setUser(savedUser);
             admin.setProfileDetails("Default admin profile");
             savedAdmin = adminRepository.save(admin);
+            // Create and save notification
+            activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
+            notificationDTO= notificationService.createRegistrationNotification(savedUser);
+
+
         } else if ("patient".equalsIgnoreCase(dto.getUserType())) {
             Patient patient = new Patient();
             patient.setUser(savedUser);
@@ -109,28 +142,43 @@ public class UserService {
             patient.setFeedback("None");
             patient.setMedicalHistorySummary("None");
             savedPatient = patientRepository.save(patient);
+            // Create and save notification
+//            Notification notification = new Notification();
+            activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
+
+            notificationDTO=notificationService.createRegistrationNotification(savedUser);
         } else if ("doctor".equalsIgnoreCase(dto.getUserType())) {
             Doctor doctor = new Doctor();
             doctor.setUser(savedUser);
             doctor.setSpecialization(dto.getSpecialization());
             doctor.setLicenseNumber(dto.getLicenseNumber());
             doctor.setDepartment(matchedDepartment);
+            // Create and save notification
+//            Notification notification = new Notification();
             savedDoctor = doctorRepository.save(doctor);
+            activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
+            notificationDTO=notificationService.createRegistrationNotification(savedUser);
+
         } else if (normalizedType.contains("labtech") || normalizedType.contains("labtechnician")) {
             LabTechnician labTech = new LabTechnician();
             labTech.setUser(savedUser);
             labTech.setProfileDetails("Default labTech profile");
             labTech.setDepartment(matchedDepartment);
             savedLabTech = labTechRepository.save(labTech);
+            // Create and save notification
+//            Notification notification = new Notification();
+            activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
+
+            notificationDTO= notificationService.createRegistrationNotification(savedUser);
         }
 
-        return UserMapper.toDto(savedUser, savedDoctor, savedAdmin, savedLabTech, savedPatient);
+        return UserMapper.toDto(savedUser, savedDoctor, savedAdmin, savedLabTech, savedPatient,notificationDTO);
     }
 
     public UserResponseDTO updateUser(int id, UserRegistrationDTO dto) {
         User existingUser = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
-
+        NotificationDTO notificationDTO=null;
         // Check for unique username and email (excluding current user)
         if (!existingUser.getUsername().equals(dto.getUsername()) &&
                 userRepository.existsByUsername(dto.getUsername())) {
@@ -170,6 +218,7 @@ public class UserService {
         }
 
         User savedUser = userRepository.save(existingUser);
+        notificationDTO=notificationService.createUpdateNotification(savedUser);
 
         // Update role-specific entity
         Doctor doctor = null;
@@ -185,6 +234,8 @@ public class UserService {
                 doctor.setLicenseNumber(dto.getLicenseNumber());
                 doctor.setDepartment(matchedDepartment);
                 doctor = doctorRepository.save(doctor);
+                notificationDTO= notificationService.createUpdateNotification(savedUser);
+
                 break;
 
             case "admin":
@@ -192,6 +243,7 @@ public class UserService {
                 admin.setUser(savedUser);
                 admin.setProfileDetails(dto.getProfileDetails() != null ? dto.getProfileDetails() : "Default admin profile");
                 admin = adminRepository.save(admin);
+                notificationDTO= notificationService.createUpdateNotification(savedUser);
                 break;
 
             case "labtechnician":
@@ -201,6 +253,7 @@ public class UserService {
                 labTech.setDepartment(matchedDepartment);
                 labTech.setProfileDetails(dto.getProfileDetails() != null ? dto.getProfileDetails() : "Default labTech profile");
                 labTech = labTechRepository.save(labTech);
+                notificationDTO= notificationService.createUpdateNotification(savedUser);
                 break;
 
             case "patient":
@@ -212,13 +265,15 @@ public class UserService {
                 patient.setFeedback("None");
                 patient.setMedicalHistorySummary("None");
                 patient = patientRepository.save(patient);
+                notificationDTO= notificationService.createUpdateNotification(savedUser);
                 break;
 
             default:
                 throw new IllegalArgumentException("Unknown user type: " + dto.getUserType());
         }
+        activityLogService.logUserUpdate(savedUser, request.getRemoteAddr());
 
-        return UserMapper.toDto(savedUser, doctor, admin, labTech, patient);
+        return UserMapper.toDto(savedUser, doctor, admin, labTech, patient,notificationDTO);
     }
 
     public UserResponseDTO getUserById(int userId) {
@@ -253,7 +308,7 @@ public class UserService {
             default:
                 throw new IllegalArgumentException("Unknown user type: " + userType);
         }
-
+        activityLogService.logUserAccessById(user, request.getRemoteAddr());
         return UserMapper.toDto(user, doctor, admin, labTech, patient);
     }
 
@@ -289,6 +344,7 @@ public class UserService {
             default:
                 throw new IllegalArgumentException("Unknown user type: " + userType);
         }
+        activityLogService.logUserAccess(user, request.getRemoteAddr());
 
         return UserMapper.toDto(user, doctor, admin, labTech, patient);
     }
@@ -325,6 +381,7 @@ public class UserService {
             default:
                 throw new IllegalArgumentException("Unknown user type: " + userType);
         }
+        activityLogService.logUserAccess(user, request.getRemoteAddr());
 
         return UserMapper.toDto(user, doctor, admin, labTech, patient);
     }
@@ -365,6 +422,8 @@ public class UserService {
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
             responseList.add(dto);
         }
+        activityLogService.logBulkUserAccess(users.size(), request.getRemoteAddr());
+
 
         return responseList;
     }
@@ -485,6 +544,8 @@ public class UserService {
             default:
                 throw new IllegalArgumentException("Unknown user type: " + userType);
         }
+        activityLogService.logUserDeletion(user, request.getRemoteAddr());
+
 
         userRepository.delete(user);
     }
@@ -506,8 +567,15 @@ public class UserService {
         String newPassword= storedSalt+rawPassword ;
         String inputHash = Utils.generateHash(newPassword);
 
-        return storedHash.equals(inputHash);
+        boolean isValid=storedHash.equals(inputHash);
+        activityLogService.logLoginAttempt(username, isValid, request.getRemoteAddr(), isValid ? "Login successful" : "Invalid password");
+
+        return isValid;
     }
+
+
+
+
 
 
 }

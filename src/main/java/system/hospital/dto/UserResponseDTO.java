@@ -29,5 +29,6 @@ public class UserResponseDTO {
     private String licenseNumber;
     private String departmentName;
     private String profileDetails;
+    private NotificationDTO notificationDTO;
 }
 
