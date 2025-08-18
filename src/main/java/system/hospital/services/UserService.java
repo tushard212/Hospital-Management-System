@@ -15,9 +15,6 @@ import system.hospital.repositories.*;
 import system.hospital.utility.Utils;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -41,6 +38,9 @@ public class UserService {
     private LabTechnicianRepository labTechRepository;
 
     @Autowired
+    private PatientRepository patientRepository;
+
+    @Autowired
     private HospitalDepartmentRepository hospitalDepartmentRepository;
 
     // Register a new user
@@ -48,12 +48,34 @@ public class UserService {
 
         // Validate unique username
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new ResourceAlreadyExistsException("User with username: "+dto.getUsername()+" already exists.");
+            throw new ResourceAlreadyExistsException("User with username: " + dto.getUsername() + " already exists.");
         }
 
         // Validate unique email
         if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new ResourceAlreadyExistsException("User with username: "+dto.getEmail()+" already exists.");
+            throw new ResourceAlreadyExistsException("User with email: " + dto.getEmail() + " already exists.");
+        }
+
+        // Validate unique license number for doctors
+        if ("doctor".equalsIgnoreCase(dto.getUserType()) && doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
+            throw new ResourceAlreadyExistsException("User with License Number: " + dto.getLicenseNumber() + " already exists.");
+        }
+
+        // Validate department existence
+        List<HospitalDepartment> departments = hospitalDepartmentRepository.findAll();
+        if (departments.isEmpty()) {
+            throw new ResourceNotFoundException("No Departments present in table");
+        }
+
+        HospitalDepartment matchedDepartment = null;
+        String normalizedType = dto.getUserType().toLowerCase().replaceAll("\\s+", "");
+        if ("doctor".equalsIgnoreCase(dto.getUserType()) || normalizedType.contains("labtech") || normalizedType.contains("labtechnician")) {
+            matchedDepartment = departments.stream()
+                    .filter(d -> d.getDepartmentName().equalsIgnoreCase(dto.getDepartmentName()))
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Department '" + dto.getDepartmentName() + "' not found in the system."
+                    ));
         }
 
         // Generate password salt and hash
@@ -62,66 +84,320 @@ public class UserService {
         String hashedPassword = Utils.generateHash(newPassword);
 
         // Map DTO to User entity
-        User userToSave = UserMapper.toEntity(dto,salt, hashedPassword);
+        User userToSave = UserMapper.toEntity(dto, salt, hashedPassword);
 
+        // Save user only after all validations
         User savedUser = userRepository.save(userToSave);
 
-        Admin savedAdmin = new Admin();
-        Doctor savedDoctor = new Doctor();
-        LabTechnician savedLabTech = new LabTechnician();
+        Admin savedAdmin = null;
+        Patient savedPatient = null;
+        Doctor savedDoctor = null;
+        LabTechnician savedLabTech = null;
 
-        String normalizedType = savedUser.getUserType().toLowerCase().replaceAll("\\s+", "");
-
-        if ("admin".equalsIgnoreCase(savedUser.getUserType())) {
+        if ("admin".equalsIgnoreCase(dto.getUserType())) {
             Admin admin = new Admin();
             admin.setUser(savedUser);
-            admin.setProfileDetails("Default admin profile"); // You can customize this
-            savedAdmin=adminRepository.save(admin);
-        }
-        else if("doctor".equalsIgnoreCase(savedUser.getUserType())) {
+            admin.setProfileDetails("Default admin profile");
+            savedAdmin = adminRepository.save(admin);
+        } else if ("patient".equalsIgnoreCase(dto.getUserType())) {
+            Patient patient = new Patient();
+            patient.setUser(savedUser);
+            patient.setAddress(dto.getAddress());
+            patient.setGender(dto.getGender());
+            patient.setDateOfBirth(dto.getDateOfBirth());
+            patient.setFeedback("None");
+            patient.setMedicalHistorySummary("None");
+            savedPatient = patientRepository.save(patient);
+        } else if ("doctor".equalsIgnoreCase(dto.getUserType())) {
             Doctor doctor = new Doctor();
             doctor.setUser(savedUser);
             doctor.setSpecialization(dto.getSpecialization());
             doctor.setLicenseNumber(dto.getLicenseNumber());
-
-            // Check and assign department
-            List<HospitalDepartment> departments = hospitalDepartmentRepository.findAll();
-            HospitalDepartment matchedDepartment = departments.stream()
-                    .filter(d -> d.getDepartmentName().equalsIgnoreCase(dto.getDepartmentName()))
-                    .findFirst()
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Department '" + dto.getDepartmentName() + "' not found in the system."
-                    ));
-
             doctor.setDepartment(matchedDepartment);
-            savedDoctor=doctorRepository.save(doctor);
-        }
-        else if(normalizedType.contains("labtech") || normalizedType.contains("labtechnician")) {
+            savedDoctor = doctorRepository.save(doctor);
+        } else if (normalizedType.contains("labtech") || normalizedType.contains("labtechnician")) {
             LabTechnician labTech = new LabTechnician();
             labTech.setUser(savedUser);
-            savedLabTech=labTechRepository.save(labTech);
+            labTech.setProfileDetails("Default labTech profile");
+            labTech.setDepartment(matchedDepartment);
+            savedLabTech = labTechRepository.save(labTech);
         }
 
-        // Return saved user converted to DTO
-        return UserMapper.toDto(savedUser,savedDoctor,savedAdmin,savedLabTech);
+        return UserMapper.toDto(savedUser, savedDoctor, savedAdmin, savedLabTech, savedPatient);
     }
 
+    public UserResponseDTO updateUser(int id, UserRegistrationDTO dto) {
+        User existingUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
 
-    // ✅ Get a single user by ID
-    public User getUserById(int userId) {
-        return userRepository.findById(userId)
+        // Check for unique username and email (excluding current user)
+        if (!existingUser.getUsername().equals(dto.getUsername()) &&
+                userRepository.existsByUsername(dto.getUsername())) {
+            throw new ResourceAlreadyExistsException("Username already taken: " + dto.getUsername());
+        }
+
+        if (!existingUser.getEmail().equals(dto.getEmail()) &&
+                userRepository.existsByEmail(dto.getEmail())) {
+            throw new ResourceAlreadyExistsException("Email already taken: " + dto.getEmail());
+        }
+
+        String normalizedType = dto.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        // Validate department if needed
+        HospitalDepartment matchedDepartment = null;
+        if ("doctor".equalsIgnoreCase(dto.getUserType()) || normalizedType.contains("labtech")) {
+            matchedDepartment = hospitalDepartmentRepository.findAll().stream()
+                    .filter(d -> d.getDepartmentName().equalsIgnoreCase(dto.getDepartmentName()))
+                    .findFirst()
+                    .orElseThrow(() -> new ResourceNotFoundException("Department not found: " + dto.getDepartmentName()));
+        }
+
+        // Update user fields
+        existingUser.setFirstName(dto.getFirstName());
+        existingUser.setLastName(dto.getLastName());
+        existingUser.setUsername(dto.getUsername());
+        existingUser.setEmail(dto.getEmail());
+        existingUser.setPhoneNumber(dto.getPhoneNumber());
+        existingUser.setUserType(dto.getUserType());
+
+        // Update password if provided
+        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+            String salt = Utils.generateSalt();
+            String hashedPassword = Utils.generateHash(salt + dto.getPassword());
+            existingUser.setPasswordSalt(salt);
+            existingUser.setPasswordHash(hashedPassword);
+        }
+
+        User savedUser = userRepository.save(existingUser);
+
+        // Update role-specific entity
+        Doctor doctor = null;
+        Admin admin = null;
+        LabTechnician labTech = null;
+        Patient patient = null;
+
+        switch (normalizedType) {
+            case "doctor":
+                doctor = doctorRepository.findById(savedUser.getUserId()).orElse(new Doctor());
+                doctor.setUser(savedUser);
+                doctor.setSpecialization(dto.getSpecialization());
+                doctor.setLicenseNumber(dto.getLicenseNumber());
+                doctor.setDepartment(matchedDepartment);
+                doctor = doctorRepository.save(doctor);
+                break;
+
+            case "admin":
+                admin = adminRepository.findById(savedUser.getUserId()).orElse(new Admin());
+                admin.setUser(savedUser);
+                admin.setProfileDetails(dto.getProfileDetails() != null ? dto.getProfileDetails() : "Default admin profile");
+                admin = adminRepository.save(admin);
+                break;
+
+            case "labtechnician":
+            case "labtech":
+                labTech = labTechRepository.findById(savedUser.getUserId()).orElse(new LabTechnician());
+                labTech.setUser(savedUser);
+                labTech.setDepartment(matchedDepartment);
+                labTech.setProfileDetails(dto.getProfileDetails() != null ? dto.getProfileDetails() : "Default labTech profile");
+                labTech = labTechRepository.save(labTech);
+                break;
+
+            case "patient":
+                patient = patientRepository.findById(savedUser.getUserId()).orElse(new Patient());
+                patient.setUser(savedUser);
+                patient.setAddress(dto.getAddress());
+                patient.setGender(dto.getGender());
+                patient.setDateOfBirth(dto.getDateOfBirth());
+                patient.setFeedback("None");
+                patient.setMedicalHistorySummary("None");
+                patient = patientRepository.save(patient);
+                break;
+
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + dto.getUserType());
+        }
+
+        return UserMapper.toDto(savedUser, doctor, admin, labTech, patient);
+    }
+
+    public UserResponseDTO getUserById(int userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("User not found with ID: " + userId));
+
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        Doctor doctor = null;
+        Admin admin = null;
+        LabTechnician labTech = null;
+        Patient patient = null;
+
+        switch (userType) {
+            case "doctor":
+                doctor = doctorRepository.findById(userId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Doctor details not found for user ID: " + userId));
+                break;
+            case "admin":
+                admin = adminRepository.findById(userId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Admin details not found for user ID: " + userId));
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTech = labTechRepository.findById(userId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Lab Technician details not found for user ID: " + userId));
+                break;
+            case "patient":
+                patient = patientRepository.findById(userId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Patient details not found for user ID: " + userId));
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+
+        return UserMapper.toDto(user, doctor, admin, labTech, patient);
     }
+
+    public UserResponseDTO getUserByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new NoSuchElementException("User not found with Username: " + username));
+
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        Doctor doctor = null;
+        Admin admin = null;
+        LabTechnician labTech = null;
+        Patient patient = null;
+
+        switch (userType) {
+            case "doctor":
+                doctor = doctorRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Doctor details not found for user ID: " + user.getUserId()));
+                break;
+            case "admin":
+                admin = adminRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Admin details not found for user ID: " + user.getUserId()));
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTech = labTechRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Lab Technician details not found for user ID: " + user.getUserId()));
+                break;
+            case "patient":
+                patient = patientRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Patient details not found for user ID: " + user.getUserId()));
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+
+        return UserMapper.toDto(user, doctor, admin, labTech, patient);
+    }
+
+    public UserResponseDTO getUserByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException("User not found with Email ID: " + email));
+
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        Doctor doctor = null;
+        Admin admin = null;
+        LabTechnician labTech = null;
+        Patient patient = null;
+
+        switch (userType) {
+            case "doctor":
+                doctor = doctorRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Doctor details not found for user ID: " + user.getUserId()));
+                break;
+            case "admin":
+                admin = adminRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Admin details not found for user ID: " + user.getUserId()));
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTech = labTechRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Lab Technician details not found for user ID: " + user.getUserId()));
+                break;
+            case "patient":
+                patient = patientRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Patient details not found for user ID: " + user.getUserId()));
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+
+        return UserMapper.toDto(user, doctor, admin, labTech, patient);
+    }
+
 
     // ✅ Get all users
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<UserResponseDTO> getAllUsers() {
+        List<User> users = userRepository.findAll();
+        if (users.isEmpty()) {
+            throw new ResourceNotFoundException("No Users found in Table.");
+        }
+        List<UserResponseDTO> responseList = new ArrayList<>();
+
+        for (User user : users) {
+            String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+            Doctor doctor = null;
+            Admin admin = null;
+            LabTechnician labTech = null;
+            Patient patient = null;
+
+            switch (userType) {
+                case "doctor":
+                    doctor = doctorRepository.findById(user.getUserId()).orElse(null);
+                    break;
+                case "admin":
+                    admin = adminRepository.findById(user.getUserId()).orElse(null);
+                    break;
+                case "labtechnician":
+                case "labtech":
+                    labTech = labTechRepository.findById(user.getUserId()).orElse(null);
+                    break;
+                case "patient":
+                    patient = patientRepository.findById(user.getUserId()).orElse(null);
+                    break;
+            }
+
+            UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
+            responseList.add(dto);
+        }
+
+        return responseList;
     }
+
 
     // ✅ Delete a user by ID
     public void deleteUserById(int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Cannot delete. User not found with ID: " + userId));
+
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        switch (userType) {
+            case "doctor":
+                doctorRepository.findById(userId)
+                        .ifPresent(doctorRepository::delete);
+                break;
+            case "admin":
+                adminRepository.findById(userId)
+                        .ifPresent(adminRepository::delete);
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTechRepository.findById(userId)
+                        .ifPresent(labTechRepository::delete);
+                break;
+            case "patient":
+                patientRepository.findById(userId)
+                        .ifPresent(patientRepository::delete);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+
         userRepository.delete(user);
     }
     public boolean validateUserCredentials(String username, String rawPassword) {

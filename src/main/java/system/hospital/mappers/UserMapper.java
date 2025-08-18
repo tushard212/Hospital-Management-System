@@ -2,10 +2,7 @@ package system.hospital.mappers;
 
 import system.hospital.dto.UserRegistrationDTO;
 import system.hospital.dto.UserResponseDTO;
-import system.hospital.entities.Admin;
-import system.hospital.entities.Doctor;
-import system.hospital.entities.LabTechnician;
-import system.hospital.entities.User;
+import system.hospital.entities.*;
 
 import java.time.LocalDateTime;
 
@@ -27,7 +24,7 @@ public class UserMapper {
         return user;
     }
 
-    public static UserResponseDTO toDto(User user, Doctor doctor, Admin admin, LabTechnician labTechnician) {
+    public static UserResponseDTO toDto(User user, Doctor doctor, Admin admin, LabTechnician labTechnician, Patient patient) {
         UserResponseDTO userResponseDTO = new UserResponseDTO();
 
         userResponseDTO.setFirstName(user.getFirstName());
@@ -51,6 +48,12 @@ public class UserMapper {
             userResponseDTO.setProfileDetails(admin.getProfileDetails());
         }
 
+        if (patient != null) {
+            userResponseDTO.setAddress(patient.getAddress());
+            userResponseDTO.setDateOfBirth(patient.getDateOfBirth());
+            userResponseDTO.setGender(patient.getGender());
+        }
+
         // Set lab technician-specific fields if needed
         if (labTechnician != null) {
             if (labTechnician.getDepartment() != null) {
@@ -61,5 +64,4 @@ public class UserMapper {
 
         return userResponseDTO;
     }
-
 }

@@ -7,5 +7,6 @@ import system.hospital.entities.Doctor;
 
 @Repository
 public interface DoctorRepository extends JpaRepository<Doctor, Integer> {
-// Custom queries specific to Patient if needed
+    boolean existsByLicenseNumber(String licenseNumber);
+    int countByDepartment_DepartmentId(int departmentId);
 }

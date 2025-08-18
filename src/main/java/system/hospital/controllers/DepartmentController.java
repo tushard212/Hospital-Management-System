@@ -1,9 +1,10 @@
 package system.hospital.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import system.hospital.dto.DepartmentDTO;
+import system.hospital.dto.*;
 import system.hospital.services.DepartmentService;
 
 import java.util.List;
@@ -14,30 +15,47 @@ public class DepartmentController {
     @Autowired
     private DepartmentService departmentService;
 
-//    @PostMapping
-//    public ResponseEntity<RoleDTO> createRole(@RequestBody RoleDTO roleDTO){
-//        return ResponseEntity.ok(roleService.createRole(roleDTO));
-//    }
+    @PostMapping("/add")
+    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> createDepartment(@RequestBody DepartmentDTO departmentDTO) {
+        DepartmentCreateResponseDTO savedDepartment = departmentService.addDepartment(departmentDTO);
 
-    @GetMapping
-    public ResponseEntity<List<DepartmentDTO>> getAllDepartments() {
-        return ResponseEntity.ok(departmentService.getAllDepartments());
+        ApiResponse<DepartmentCreateResponseDTO> response = new ApiResponse<>(
+                201,
+                "Department added successfully",
+                savedDepartment
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-//    @GetMapping("/{id}")
-//    public ResponseEntity<RoleDTO> getRoleById(@PathVariable int id){
-//        RoleDTO roleDTO=roleService.getRoleById(id);
-//        return roleDTO!=null?ResponseEntity.ok(roleDTO):ResponseEntity.notFound().build();
-//    }
-//
-//    @PutMapping("/{id}")
-//    public ResponseEntity<RoleDTO> updateRole(@PathVariable int id,@RequestBody RoleDTO roleDTO){
-//        RoleDTO updatedRole=roleService.updateRole(id,roleDTO);
-//        return updatedRole!=null?ResponseEntity.ok(updatedRole):ResponseEntity.notFound().build();
-//    }
-//
-//    @DeleteMapping("/{id}")
-//    public ResponseEntity<Void> deleteRole(@PathVariable int id){
-//        return roleService.deleteRole(id)?ResponseEntity.noContent().build():ResponseEntity.notFound().build();
-//    }
+    @PutMapping("/{departmentId}/update")
+    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> updateDepartment(@PathVariable int departmentId, @RequestBody DepartmentDTO departmentDTO) {
+        DepartmentCreateResponseDTO savedDepartment = departmentService.updateDepartment(departmentId, departmentDTO);
+
+        ApiResponse<DepartmentCreateResponseDTO> response = new ApiResponse<>(
+                200,
+                "Department updated successfully",
+                savedDepartment
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<DepartmentResponseDTO>>> getAllDepartments() {
+        List<DepartmentResponseDTO> dtoList = departmentService.getAllDepartments();
+        return ResponseEntity.ok(new ApiResponse<>(200, "Departments retrieved successfully", dtoList));
+    }
+
+    @GetMapping("/{departmentId}")
+    public ResponseEntity<ApiResponse<DepartmentResponseDTO>> getDepartmentById(@PathVariable int departmentId) {
+        DepartmentResponseDTO dto = departmentService.getDepartmentById(departmentId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Department retrieved successfully", dto));
+    }
+
+    @DeleteMapping("/{departmentId}/delete")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable int departmentId) {
+        departmentService.deleteDepartmentById(departmentId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Department deleted successfully", null));
+    }
 }
