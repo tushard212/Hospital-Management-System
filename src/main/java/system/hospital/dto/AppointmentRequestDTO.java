@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 public class AppointmentRequestDTO {
     @NotNull(message = "Patient ID is required")
     private int patientId;
-//    private int doctorId;
     @NotNull(message = "Appointment date and time is required")
     private LocalDateTime appointmentDateTime;
     @NotBlank(message = "Reason for visit is required")
