@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 
+
 // 1. User Entity (Supertype)
 @Entity
 @Table(name = "users")
