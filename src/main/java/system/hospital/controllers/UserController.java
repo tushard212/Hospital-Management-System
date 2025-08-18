@@ -36,34 +36,47 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-//    @PutMapping("/{userId}/profile")
-//    public ResponseEntity<ApiResponse<UserProfileResponseDTO>> updateUserProfile(
-//            @PathVariable int userId,
-//            @ModelAttribute UserProfileDTO userProfileDTO) {
-//
-//        UserProfileResponseDTO updatedProfile = userService.updateUserProfile(userId, userProfileDTO);
-//        ApiResponse<UserProfileResponseDTO> response =
-//                new ApiResponse<>(200, "Profile updated successfully", updatedProfile);
-//
-//        return ResponseEntity.ok(response);
-//    }
-//
-//    @GetMapping("/{userId}")
-//    public ResponseEntity<ApiResponse<User>> getUser(@PathVariable int userId) {
-//        User user = userService.getUserById(userId);
-//        return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
-//    }
-//
-//    @GetMapping
-//    public ResponseEntity<ApiResponse<List<User>>> getAllUsers() {
-//        List<User> users = userService.getAllUsers();
-//        return ResponseEntity.ok(new ApiResponse<>(200, "All users retrieved successfully", users));
-//    }
-//
-//    @DeleteMapping("/{userId}")
-//    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable int userId) {
-//        userService.deleteUserById(userId);
-//        return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully", null));
-//    }
+    @PutMapping("/{userId}/update")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(@PathVariable int userId,@RequestBody UserRegistrationDTO userDTO) {
+        UserResponseDTO savedUser = userService.updateUser(userId,userDTO);
+
+        ApiResponse<UserResponseDTO> response = new ApiResponse<>(
+                200,
+                "User updated successfully",
+                savedUser
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getUser(@PathVariable int userId) {
+        UserResponseDTO user = userService.getUserById(userId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
+    }
+
+    @GetMapping("/by-username")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getUserByUsername(@RequestParam String username) {
+        UserResponseDTO user = userService.getUserByUsername(username);
+        return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
+    }
+
+    @GetMapping("/by-email")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> getUserByEmail(@RequestParam String email) {
+        UserResponseDTO user = userService.getUserByEmail(email);
+        return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllUsers() {
+        List<UserResponseDTO> users = userService.getAllUsers();
+        return ResponseEntity.ok(new ApiResponse<>(200, "All users retrieved successfully", users));
+    }
+
+    @DeleteMapping("/{userId}/delete")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable int userId) {
+        userService.deleteUserById(userId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully", null));
+    }
 }
 

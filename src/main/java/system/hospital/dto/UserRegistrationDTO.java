@@ -43,4 +43,5 @@ public class UserRegistrationDTO {
     private String departmentName;
 // private Long departmentId; // If department is selected during
 //    registration
+    private String profileDetails;
 }

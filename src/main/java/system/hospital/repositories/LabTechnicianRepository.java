@@ -7,5 +7,5 @@ import system.hospital.entities.LabTechnician;
 
 @Repository
 public interface LabTechnicianRepository extends JpaRepository<LabTechnician, Integer> {
-// Custom queries specific to Patient if needed
+    int countByDepartment_DepartmentId(int departmentId);
 }

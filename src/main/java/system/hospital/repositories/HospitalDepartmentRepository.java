@@ -7,5 +7,5 @@ import system.hospital.entities.HospitalDepartment;
 
 @Repository
 public interface HospitalDepartmentRepository extends JpaRepository<HospitalDepartment, Integer> {
-// Custom queries specific to Patient if needed
+    boolean existsByDepartmentName(String departmentName);
 }

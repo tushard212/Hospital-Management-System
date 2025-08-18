@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 @Repository
 public interface AppointmentRepository extends
-        JpaRepository<Appointment, Long> {
+        JpaRepository<Appointment, Integer> {
     List<Appointment> findByPatient_PatientId(Long patientId);
+    boolean existsByPatient_PatientIdAndAppointmentDateTime(int patientId, LocalDateTime appointmentDateTime);
     List<Appointment>
     findByDoctor_DoctorIdAndAppointmentDateTimeBetween(Long doctorId,
                                                        LocalDateTime start, LocalDateTime end);
-// Add more custom query methods as needed for specific business logic
 }

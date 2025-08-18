@@ -34,6 +34,4 @@ public class Appointment {
     private String cancellationReason;
     @Column(name = "reschedule_count")
     private Integer rescheduleCount = 0;
-// Getters and Setters
-//...
 }
