@@ -27,6 +27,8 @@ public class ActivityLog {
     private String details;
     @Column(name = "ip_address", length = 45)
     private String ipAddress;
+
+
 // Getters and Setters
 //...
 }

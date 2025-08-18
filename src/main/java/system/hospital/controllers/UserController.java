@@ -78,5 +78,7 @@ public class UserController {
         userService.deleteUserById(userId);
         return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully", null));
     }
+
+
 }
 

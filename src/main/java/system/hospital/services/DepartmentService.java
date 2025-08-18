@@ -1,5 +1,6 @@
 package system.hospital.services;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import system.hospital.dto.*;
@@ -12,6 +13,7 @@ import system.hospital.mappers.UserMapper;
 import system.hospital.repositories.DoctorRepository;
 import system.hospital.repositories.HospitalDepartmentRepository;
 import system.hospital.repositories.LabTechnicianRepository;
+import system.hospital.repositories.UserRepository;
 import system.hospital.utility.Utils;
 
 import java.util.List;
@@ -28,7 +30,18 @@ public class DepartmentService {
     private DoctorRepository doctorRepository;
 
     @Autowired
+    private HttpServletRequest request;
+
+    @Autowired
     private LabTechnicianRepository labTechnicianRepository;
+
+    @Autowired NotificationService notificationService;
+
+    @Autowired
+    UserRepository userRepository;
+
+    @Autowired
+    ActivityLogService activityLogService;
 
     public DepartmentCreateResponseDTO addDepartment(DepartmentDTO dto) throws IllegalArgumentException {
 
@@ -42,6 +55,12 @@ public class DepartmentService {
 
         HospitalDepartment hospitalDepartment = DepartmentMapper.toEntity(dto);
         HospitalDepartment department = hospitalDepartmentRepository.save(hospitalDepartment);
+        User adminUser = userRepository.findById(dto.getAdminId())
+                .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with ID: " + dto.getAdminId()));
+
+
+        notificationService.createDepartmentAddedNotification(dto.getAdminId(), department.getDepartmentName());
+        activityLogService.logDepartmentCreation(adminUser, department.getDepartmentName(),request.getRemoteAddr() );
 
         return new DepartmentCreateResponseDTO(department.getDepartmentName(), department.getDescription(), department.getServicesOffered());
     }
@@ -58,12 +77,21 @@ public class DepartmentService {
         if (!"admin".equalsIgnoreCase(dto.getUserType())) {
             throw new AccessDeniedException("Access Denied for user: " + dto.getUserType() + ", only admins can add departments.");
         }
+        String oldName = existingDepartment.getDepartmentName();
+        String oldDescription = existingDepartment.getDescription();
+        String oldServices = existingDepartment.getServicesOffered();
 
         existingDepartment.setDepartmentName(dto.getDepartmentName());
         existingDepartment.setDescription(dto.getDescription());
         existingDepartment.setServicesOffered(dto.getServicesOffered());
 
         HospitalDepartment department = hospitalDepartmentRepository.save(existingDepartment);
+      //  notificationService.createDepartmentAddedNotification(dto.getAddedByUserId(), department.getDepartmentName());
+        User adminUser = userRepository.findById(dto.getAdminId())
+                .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with ID: " + dto.getAdminId()));
+
+        String ipAddress = request.getRemoteAddr(); // Inject HttpServletRequest
+        activityLogService.logDepartmentUpdate(adminUser, id, oldName, dto.getDepartmentName(), ipAddress);
 
         return new DepartmentCreateResponseDTO(department.getDepartmentName(), department.getDescription(), department.getServicesOffered());
     }
@@ -75,6 +103,11 @@ public class DepartmentService {
 
         int countDoctors = doctorRepository.countByDepartment_DepartmentId(id);
         int countLabTech = labTechnicianRepository.countByDepartment_DepartmentId(id);
+      //  User currentUser = getCurrentUser(); // Implement this based on your auth system
+        String ipAddress = request.getRemoteAddr(); // Inject HttpServletRequest
+        activityLogService.logDepartmentAccess( id, ipAddress);
+
+
         return DepartmentMapper.toDto(department, countDoctors, countLabTech);
     }
 
@@ -85,9 +118,13 @@ public class DepartmentService {
             throw new ResourceNotFoundException("No departments found in the system.");
         }
 
+        //User currentUser = getCurrentUser(); // Implement based on your auth system
+
         return departments.stream().map(department -> {
             int countDoctors = doctorRepository.countByDepartment_DepartmentId(department.getDepartmentId());
             int countLabTech = labTechnicianRepository.countByDepartment_DepartmentId(department.getDepartmentId());
+            String ipAddress = request.getRemoteAddr(); // Inject HttpServletRequest
+            activityLogService.logAllDepartmentsAccess( department.getDepartmentId(),ipAddress);
 
             return DepartmentMapper.toDto(department, countDoctors, countLabTech);
         }).collect(Collectors.toList());

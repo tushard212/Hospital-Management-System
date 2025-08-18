@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DepartmentDTO {
+    private int adminId;
     private String userType;
     private String departmentName;
     private String description;
