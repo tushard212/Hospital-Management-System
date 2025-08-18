@@ -5,17 +5,16 @@ import org.springframework.stereotype.Service;
 import system.hospital.dto.*;
 import system.hospital.entities.*;
 import system.hospital.exceptions.AccessDeniedException;
-import system.hospital.exceptions.ResourceAlreadyExistsException;
+import system.hospital.exceptions.IncorrectInputException;
 import system.hospital.exceptions.ResourceNotFoundException;
 import system.hospital.mappers.AppointmentMapper;
-import system.hospital.mappers.DepartmentMapper;
 import system.hospital.repositories.AppointmentRepository;
 import system.hospital.repositories.DoctorRepository;
 import system.hospital.repositories.PatientRepository;
 import system.hospital.repositories.UserRepository;
 
+import java.util.InputMismatchException;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,7 +31,7 @@ public class AppointmentService {
     @Autowired
     public DoctorRepository doctorRepository;
 
-    public AppointmentResponseDTO addAppointment(AppointmentRequestDTO dto) throws IllegalArgumentException {
+    public AppointmentResponseDTO bookAppointment(AppointmentRequestDTO dto) throws IllegalArgumentException {
         boolean exists = appointmentRepository.existsByPatient_PatientIdAndAppointmentDateTime(
                 dto.getPatientId(), dto.getAppointmentDateTime()
         );
@@ -41,14 +40,48 @@ public class AppointmentService {
             throw new IllegalArgumentException("Appointment already exists for this patient at the specified date and time.");
         }
 
-        Patient patient=patientRepository.findById(dto.getPatientId())
-                .orElseThrow(()->new ResourceNotFoundException("Patient with ID: "+dto.getPatientId()+" does not exist."));
+        Patient patient = patientRepository.findById(dto.getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " does not exist."));
 
-        Appointment appointment = AppointmentMapper.toEntity(dto,patient);
+        Appointment appointment = AppointmentMapper.toEntity(dto, patient);
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
 
         return AppointmentMapper.toDto(savedAppointment);
+    }
+
+    public AllAppointmentResponseDTO updateAppointment(int appointmentId, AppointmentUpdateRequestDTO updateDTO) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                        .orElseThrow(() -> new RuntimeException("Appointment not found with ID:" + appointmentId));
+        Doctor doctor=doctorRepository.findById(updateDTO.getDoctorId())
+                .orElseThrow(()->new ResourceNotFoundException("Doctor with ID: "+updateDTO.getDoctorId()+" does not exist."));
+        String status=updateDTO.getStatus().trim();
+        if(status.equalsIgnoreCase("rescheduled") && (appointment.getStatus().equalsIgnoreCase("confirmed") || appointment.getStatus().equalsIgnoreCase("rescheduled"))){
+            appointment.setStatus(status);
+            appointment.setAppointmentDateTime(updateDTO.getAppointmentDateTime());
+            appointment.setDoctor(doctor);
+        }else if(status.equalsIgnoreCase("confirmed")){
+            appointment.setStatus(status);
+            appointment.setDoctor(doctor);
+        }else if(status.equalsIgnoreCase("cancelled") && (appointment.getStatus().equalsIgnoreCase("confirmed") || appointment.getStatus().equalsIgnoreCase("cancelled"))){
+            appointment.setStatus(status);
+            appointment.setCancellationReason(updateDTO.getCancellationReason());
+        }
+        else{
+            throw new IncorrectInputException("Status can't be other than 'rescheduled,confirmed,cancelled'.");
+        }
+        User patientUser = userRepository.findById(appointment.getPatient().getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + appointment.getPatient().getPatientId() + " does not exist."));
+        Patient patient = patientRepository.findById(appointment.getPatient().getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with id: " + appointment.getPatient().getPatientId() + " not found."));
+
+        Appointment updatedAppointment = appointmentRepository.save(appointment);
+        User doctorUser = userRepository.findById(updatedAppointment.getDoctor().getDoctorId()).orElse(null);
+
+        DoctorDetailsDTO doctorDetails = AppointmentMapper.toDoctorDetailsDTO(doctorUser, doctor);
+        PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
+
+        return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
 
     public List<AllAppointmentResponseDTO> getAllAppointments() {
@@ -62,8 +95,8 @@ public class AppointmentService {
             User patientUser = userRepository.findById(appointment.getPatient().getPatientId())
                     .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + appointment.getPatient().getPatientId() + " does not exist."));
 
-            Patient patient=patientRepository.findById(appointment.getPatient().getPatientId())
-                    .orElseThrow(()->new ResourceNotFoundException("Patient with id: "+appointment.getPatient().getPatientId()+" not found."));
+            Patient patient = patientRepository.findById(appointment.getPatient().getPatientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Patient with id: " + appointment.getPatient().getPatientId() + " not found."));
 
             DoctorDetailsDTO doctorDetails = null;
             if (appointment.getDoctor() != null) {
@@ -78,7 +111,33 @@ public class AppointmentService {
             }
 
             PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
-            return AppointmentMapper.toDtoAll(appointment,patientDetails,doctorDetails);
+            return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
         }).collect(Collectors.toList());
+    }
+
+    public AllAppointmentResponseDTO getAppointmentById(int id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment with ID: " + id + " not found."));
+
+        User patientUser = userRepository.findById(appointment.getPatient().getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + appointment.getPatient().getPatientId() + " does not exist."));
+
+        Patient patient = patientRepository.findById(appointment.getPatient().getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with id: " + appointment.getPatient().getPatientId() + " not found."));
+
+        DoctorDetailsDTO doctorDetails = null;
+        if (appointment.getDoctor() != null) {
+            int doctorId = appointment.getDoctor().getDoctorId();
+
+            Doctor doctor = doctorRepository.findById(doctorId).orElse(null);
+            User doctorUser = userRepository.findById(doctorId).orElse(null);
+
+            if (doctor != null && doctorUser != null) {
+                doctorDetails = AppointmentMapper.toDoctorDetailsDTO(doctorUser, doctor);
+            }
+        }
+
+        PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
+        return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
 }

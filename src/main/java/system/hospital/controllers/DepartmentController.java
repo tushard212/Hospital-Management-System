@@ -1,5 +1,6 @@
 package system.hospital.controllers;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,7 @@ public class DepartmentController {
     private DepartmentService departmentService;
 
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> createDepartment(@RequestBody DepartmentDTO departmentDTO) {
+    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> createDepartment(@Valid @RequestBody DepartmentDTO departmentDTO) {
         DepartmentCreateResponseDTO savedDepartment = departmentService.addDepartment(departmentDTO);
 
         ApiResponse<DepartmentCreateResponseDTO> response = new ApiResponse<>(
@@ -29,7 +30,7 @@ public class DepartmentController {
     }
 
     @PutMapping("/{departmentId}/update")
-    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> updateDepartment(@PathVariable int departmentId, @RequestBody DepartmentDTO departmentDTO) {
+    public ResponseEntity<ApiResponse<DepartmentCreateResponseDTO>> updateDepartment(@PathVariable int departmentId,@Valid @RequestBody DepartmentDTO departmentDTO) {
         DepartmentCreateResponseDTO savedDepartment = departmentService.updateDepartment(departmentId, departmentDTO);
 
         ApiResponse<DepartmentCreateResponseDTO> response = new ApiResponse<>(
@@ -54,7 +55,7 @@ public class DepartmentController {
     }
 
     @DeleteMapping("/{departmentId}/delete")
-    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable int departmentId) {
+    public ResponseEntity<ApiResponse<Void>> deleteDepartment(@PathVariable int departmentId) {
         departmentService.deleteDepartmentById(departmentId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Department deleted successfully", null));
     }

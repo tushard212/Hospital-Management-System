@@ -14,6 +14,7 @@ import system.hospital.mappers.UserMapper;
 import system.hospital.repositories.*;
 import system.hospital.utility.Utils;
 
+import javax.print.Doc;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -362,6 +363,93 @@ public class UserService {
             }
 
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
+            responseList.add(dto);
+        }
+
+        return responseList;
+    }
+
+    public List<UserResponseDTO> getAllDoctors() {
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase("doctor");
+        if (users.isEmpty()) {
+            throw new ResourceNotFoundException("No doctors found in Table.");
+        }
+        List<UserResponseDTO> responseList = new ArrayList<>();
+
+        for (User user : users) {
+            Admin admin = null;
+            LabTechnician labTech = null;
+            Patient patient = null;
+
+            Doctor doctor = doctorRepository.findById(user.getUserId()).orElse(null);
+
+
+            UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
+            responseList.add(dto);
+        }
+
+        return responseList;
+    }
+
+    public List<UserResponseDTO> getAllAdmins() {
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase("admin");
+        if (users.isEmpty()) {
+            throw new ResourceNotFoundException("No admins found in Table.");
+        }
+        List<UserResponseDTO> responseList = new ArrayList<>();
+
+        for (User user : users) {
+            Doctor doctor=null;
+            LabTechnician labTech = null;
+            Patient patient = null;
+
+            Admin admin = adminRepository.findById(user.getUserId()).orElse(null);
+
+
+            UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
+            responseList.add(dto);
+        }
+
+        return responseList;
+    }
+
+    public List<UserResponseDTO> getAllPatients() {
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase("patient");
+        if (users.isEmpty()) {
+            throw new ResourceNotFoundException("No Patients found in Table.");
+        }
+        List<UserResponseDTO> responseList = new ArrayList<>();
+
+        for (User user : users) {
+            Admin admin = null;
+            LabTechnician labTech = null;
+            Doctor doctor=null;
+
+            Patient patient= patientRepository.findById(user.getUserId()).orElse(null);
+
+
+            UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
+            responseList.add(dto);
+        }
+
+        return responseList;
+    }
+
+    public List<UserResponseDTO> getAllLabTech() {
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase("labtech");
+        if (users.isEmpty()) {
+            throw new ResourceNotFoundException("No Lab Technicians found in Table.");
+        }
+        List<UserResponseDTO> responseList = new ArrayList<>();
+
+        for (User user : users) {
+            Admin admin = null;
+            Doctor doctor=null;
+
+            LabTechnician labTech= labTechRepository.findById(user.getUserId()).orElse(null);
+
+
+            UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, null);
             responseList.add(dto);
         }
 
