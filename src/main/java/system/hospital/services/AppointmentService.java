@@ -8,11 +8,14 @@ import system.hospital.exceptions.AccessDeniedException;
 import system.hospital.exceptions.IncorrectInputException;
 import system.hospital.exceptions.ResourceNotFoundException;
 import system.hospital.mappers.AppointmentMapper;
+import system.hospital.mappers.DoctorMapper;
+import system.hospital.mappers.PatientMapper;
 import system.hospital.repositories.AppointmentRepository;
 import system.hospital.repositories.DoctorRepository;
 import system.hospital.repositories.PatientRepository;
 import system.hospital.repositories.UserRepository;
 
+import javax.print.Doc;
 import java.util.InputMismatchException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -55,6 +58,9 @@ public class AppointmentService {
                         .orElseThrow(() -> new RuntimeException("Appointment not found with ID:" + appointmentId));
         Doctor doctor=doctorRepository.findById(updateDTO.getDoctorId())
                 .orElseThrow(()->new ResourceNotFoundException("Doctor with ID: "+updateDTO.getDoctorId()+" does not exist."));
+        if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+            throw new AccessDeniedException("Only approved doctors can book appointment with patient.");
+        }
         String status=updateDTO.getStatus().trim();
         if(status.equalsIgnoreCase("rescheduled") && (appointment.getStatus().equalsIgnoreCase("confirmed") || appointment.getStatus().equalsIgnoreCase("rescheduled"))){
             appointment.setStatus(status);
@@ -78,8 +84,8 @@ public class AppointmentService {
         Appointment updatedAppointment = appointmentRepository.save(appointment);
         User doctorUser = userRepository.findById(updatedAppointment.getDoctor().getDoctorId()).orElse(null);
 
-        DoctorDetailsDTO doctorDetails = AppointmentMapper.toDoctorDetailsDTO(doctorUser, doctor);
-        PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
+        DoctorDetailsDTO doctorDetails = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
+        PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
 
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
@@ -106,11 +112,11 @@ public class AppointmentService {
                 User doctorUser = userRepository.findById(doctorId).orElse(null);
 
                 if (doctor != null && doctorUser != null) {
-                    doctorDetails = AppointmentMapper.toDoctorDetailsDTO(doctorUser, doctor);
+                    doctorDetails = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
                 }
             }
 
-            PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
+            PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
             return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
         }).collect(Collectors.toList());
     }
@@ -133,11 +139,11 @@ public class AppointmentService {
             User doctorUser = userRepository.findById(doctorId).orElse(null);
 
             if (doctor != null && doctorUser != null) {
-                doctorDetails = AppointmentMapper.toDoctorDetailsDTO(doctorUser, doctor);
+                doctorDetails = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
             }
         }
 
-        PatientDetailsDTO patientDetails = AppointmentMapper.toPatientDetailsDTO(patientUser, patient);
+        PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
 }

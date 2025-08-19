@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AppointmentUpdateRequestDTO {
-    @NotNull(message = "Patient ID is required")
+    @NotNull(message = "Doctor ID is required")
     private int doctorId;
     @NotBlank(message = "Status is required")
     private String status;

@@ -40,6 +40,7 @@ public class UserMapper {
         if (doctor != null) {
             userResponseDTO.setLicenseNumber(doctor.getLicenseNumber());
             userResponseDTO.setSpecialization(doctor.getSpecialization());
+            userResponseDTO.setApprovalStatus(doctor.getApprovalStatus());
             if (doctor.getDepartment() != null) {
                 userResponseDTO.setDepartmentName(doctor.getDepartment().getDepartmentName());
             }
@@ -60,7 +61,8 @@ public class UserMapper {
             if (labTechnician.getDepartment() != null) {
                 userResponseDTO.setDepartmentName(labTechnician.getDepartment().getDepartmentName());
             }
-            userResponseDTO.setProfileDetails(labTechnician.getProfileDetails()); // if you have this field
+            userResponseDTO.setProfileDetails(labTechnician.getProfileDetails());
+            userResponseDTO.setApprovalStatus(labTechnician.getApprovalStatus());// if you have this field
         }
 
         return userResponseDTO;

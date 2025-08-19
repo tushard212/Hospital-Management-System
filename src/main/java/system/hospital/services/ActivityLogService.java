@@ -67,6 +67,18 @@ public class ActivityLogService {
         return ActivityLogMapper.toDTO(saved);
     }
 
+    public ActivityLogDTO logApproveRequest(User user, String ipAddress) {
+        ActivityLogDTO dto = new ActivityLogDTO();
+        dto.setUserId(user.getUserId());
+        dto.setActionType("Registration Approval");
+        dto.setActionTimestamp(LocalDateTime.now());
+        dto.setDetails("User with role '"+user.getUserType()+"' and username '" + user.getUsername() + "' approved by admin.");
+        dto.setIpAddress(ipAddress);
+
+        ActivityLog log = ActivityLogMapper.toEntity(dto, user);
+        ActivityLog saved = activityLogRepository.save(log);
+        return ActivityLogMapper.toDTO(saved);
+    }
 
     public void logBulkUserAccess(int count, String ipAddress) {
         ActivityLog log = new ActivityLog();

@@ -10,6 +10,7 @@ import system.hospital.dto.NotificationDTO;
 import system.hospital.dto.UserRegistrationDTO;
 import system.hospital.dto.UserResponseDTO;
 import system.hospital.entities.*;
+import system.hospital.exceptions.AccessDeniedException;
 import system.hospital.exceptions.ResourceAlreadyExistsException;
 import system.hospital.exceptions.ResourceNotFoundException;
 import system.hospital.mappers.UserMapper;
@@ -428,6 +429,49 @@ public class UserService {
         return responseList;
     }
 
+    public UserResponseDTO approveRequest(int id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
+
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
+
+        if(userType.equalsIgnoreCase("patient")){
+            throw new AccessDeniedException("Patient cannot approve a Request.");
+        }
+
+        Doctor doctor = null;
+        Doctor savedDoctor=null;
+        LabTechnician savedLabTech=null;
+        LabTechnician labTech = null;
+
+        switch (userType) {
+            case "doctor":
+                doctor = doctorRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Doctor details not found for user ID: " + user.getUserId()));
+                if(doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+                    throw new ResourceAlreadyExistsException("Doctor with username: "+ user.getUsername()+" is already approved.");
+                }
+                doctor.setApprovalStatus("Approved");
+                savedDoctor=doctorRepository.save(doctor);
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTech = labTechRepository.findById(user.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Lab Technician details not found for user ID: " + user.getUserId()));
+                if(labTech.getApprovalStatus().equalsIgnoreCase("approved")){
+                    throw new ResourceAlreadyExistsException("Lab Technician with username: "+ user.getUsername()+" is already approved.");
+                }
+                labTech.setApprovalStatus("Approved");
+                savedLabTech=labTechRepository.save(labTech);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+        activityLogService.logApproveRequest(user, request.getRemoteAddr());
+
+        return UserMapper.toDto(user, savedDoctor, null, savedLabTech, null);
+    }
+
     public List<UserResponseDTO> getAllDoctors() {
         List<User> users = userRepository.findAllByUserTypeIgnoreCase("doctor");
         if (users.isEmpty()) {
@@ -549,6 +593,7 @@ public class UserService {
 
         userRepository.delete(user);
     }
+
     public boolean validateUserCredentials(String username, String rawPassword) {
         Optional<User> optionalUser = userRepository.findByUsername(username);
 

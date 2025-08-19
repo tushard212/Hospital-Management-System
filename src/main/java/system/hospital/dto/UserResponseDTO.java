@@ -1,5 +1,6 @@
 package system.hospital.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,7 @@ public class UserResponseDTO {
     private String phoneNumber;
     private boolean isActive;
     private String userType;
+    private String approvalStatus;
     //patient
     private String gender;
     private LocalDate dateOfBirth;

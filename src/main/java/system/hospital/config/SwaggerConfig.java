@@ -15,7 +15,7 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Hospital Management Api")
-                        .description("RESTful API for a Hostel Management  ")
+                        .description("RESTful API for a Hospital Management  ")
                         .version("1.0.0"))
                 .components(new Components()
                         .addSecuritySchemes("basicAuth",

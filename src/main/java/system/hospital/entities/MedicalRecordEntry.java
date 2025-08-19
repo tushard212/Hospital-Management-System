@@ -34,6 +34,4 @@ public class MedicalRecordEntry {
     private String notes;
     @Column(name = "record_type", nullable = false, length = 50)
     private String recordType;
-// Getters and Setters
-//...
 }

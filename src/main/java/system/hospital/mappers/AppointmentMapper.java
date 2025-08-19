@@ -25,29 +25,6 @@ public class AppointmentMapper {
         return appointmentResponseDTO;
     }
 
-    public static PatientDetailsDTO toPatientDetailsDTO(User user, Patient patient) {
-        return new PatientDetailsDTO(
-                user.getUserId(),
-                user.getFirstName() + " " + user.getLastName(),
-                user.getEmail(),
-                user.getPhoneNumber(),
-                patient.getGender(),
-                patient.getDateOfBirth().toString(),
-                patient.getAddress(),
-                patient.getMedicalHistorySummary(),
-                patient.getFeedback()
-        );
-    }
-
-    public static DoctorDetailsDTO toDoctorDetailsDTO(User user, Doctor doctor) {
-        return new DoctorDetailsDTO(
-                user.getUserId(),
-                user.getFirstName() + " " + user.getLastName(),
-                user.getPhoneNumber(),
-                doctor.getSpecialization()
-        );
-    }
-
     public static AllAppointmentResponseDTO toDtoAll(Appointment appointment,PatientDetailsDTO patientDetailsDTO, DoctorDetailsDTO doctorDetailsDTO) {
         AllAppointmentResponseDTO appointmentResponseDTO = new AllAppointmentResponseDTO();
 
