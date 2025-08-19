@@ -51,6 +51,5 @@ public class Prescription {
     private String instructions;
 
     @Column(name = "status", length = 20)
-    private String status = "Inactive"; // Default value
-
+    private String status = "Active"; // Default value
 }

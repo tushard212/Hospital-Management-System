@@ -1,0 +1,63 @@
+package system.hospital.controllers;
+
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import system.hospital.dto.*;
+import system.hospital.services.MedicalRecordService;
+import system.hospital.services.PrescriptionService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/prescriptions")
+public class PrescriptionController {
+    @Autowired
+    private PrescriptionService prescriptionService;
+
+    @PostMapping("/add")
+    public ResponseEntity<ApiResponse<List<PrescriptionResponseDTO>>> createRecord(@Valid @RequestBody List<PrescriptionRequestDTO> dto) {
+        List<PrescriptionResponseDTO> savedPrescriptions = prescriptionService.addPrescriptions(dto);
+
+        ApiResponse<List<PrescriptionResponseDTO>> response = new ApiResponse<>(
+                201,
+                "Medical Record added successfully",
+                savedPrescriptions
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<ApiResponse<List<PrescriptionResponseDTO>>> updatePrescription(@Valid @RequestBody List<PrescriptionRequestDTO> prescriptionDTO) {
+        List<PrescriptionResponseDTO> savedPrescriptions = prescriptionService.updatePrescription(prescriptionDTO);
+
+        ApiResponse<List<PrescriptionResponseDTO>> response = new ApiResponse<>(
+                200,
+                "Prescriptions updated successfully",
+                savedPrescriptions
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<PrescriptionResponseDTO>>> getAllPrescriptions() {
+        List<PrescriptionResponseDTO> dtoList = prescriptionService.getAllPrescriptions();
+        return ResponseEntity.ok(new ApiResponse<>(200, "Prescriptions retrieved successfully", dtoList));
+    }
+
+    @GetMapping("/{prescriptionId}")
+    public ResponseEntity<ApiResponse<PrescriptionResponseDTO>> getPrescription(@PathVariable int prescriptionId) {
+        PrescriptionResponseDTO dto = prescriptionService.getPrescriptionById(prescriptionId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Prescription retrieved successfully", dto));
+    }
+
+    @DeleteMapping("/{prescriptionId}/delete")
+    public ResponseEntity<ApiResponse<Void>> deletePrescription(@PathVariable int prescriptionId) {
+        prescriptionService.deletePrescription(prescriptionId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Prescription deleted successfully",null));
+    }
+}

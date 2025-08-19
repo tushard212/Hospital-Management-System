@@ -9,11 +9,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PrescriptionRequestDTO {
-    @NotNull(message = "Patient ID is required")
-    private int patientId;
-    @NotNull(message = "Doctor ID is required")
-    private int doctorId;
+    @NotNull(message = "Medical Record ID is required")
     private int recordEntryId;
-
+    @NotNull(message = "Medication Name is required")
+    private String medicationName;
+    private int prescriptionId;
+    private String dosage;
+    private String frequency;
+    private String duration;
+    private String instructions;
 }
 

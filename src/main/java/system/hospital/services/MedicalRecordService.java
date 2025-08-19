@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import system.hospital.dto.*;
 import system.hospital.entities.*;
+import system.hospital.exceptions.AccessDeniedException;
 import system.hospital.exceptions.ResourceNotFoundException;
 import system.hospital.mappers.*;
 import system.hospital.repositories.*;
@@ -37,6 +38,10 @@ public class MedicalRecordService {
         User patientUser = userRepository.findById(dto.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " not found."));
 
+        if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+            throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
+        }
+
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
         MedicalRecordEntry medicalRecordEntry = MedicalRecordMapper.toEntity(dto, doctor, patient);
@@ -56,6 +61,10 @@ public class MedicalRecordService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + dto.getDoctorId() + " not found."));
         User patientUser = userRepository.findById(medicalRecordEntry.getPatient().getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + medicalRecordEntry.getPatient().getPatientId() + " not found."));
+
+        if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+            throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
+        }
 
         medicalRecordEntry.setRecordType(dto.getRecordType());
         medicalRecordEntry.setSymptoms(dto.getSymptoms());
