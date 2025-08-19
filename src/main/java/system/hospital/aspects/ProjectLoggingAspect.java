@@ -17,7 +17,7 @@ public class ProjectLoggingAspect {
     private static final Logger log = LoggerFactory.getLogger(ProjectLoggingAspect.class);
 
     // Pointcut for all methods in your project package
-    @Pointcut("execution(* sb.practice..*(..))")
+    @Pointcut("execution(* system.hospital..*(..))")
     public void allProjectMethods() {}
 
     // Log method entry
