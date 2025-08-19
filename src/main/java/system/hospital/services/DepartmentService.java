@@ -132,8 +132,18 @@ public class DepartmentService {
 
     public void deleteDepartmentById(int departmentId) {
         HospitalDepartment department = hospitalDepartmentRepository.findById(departmentId)
-                .orElseThrow(() -> new NoSuchElementException("Cannot delete. Department not found with ID: " + departmentId));
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + departmentId));
 
         hospitalDepartmentRepository.delete(department);
+
+        // Activity logging
+        User admin = new User();
+        admin.setUserId(1); // Example admin ID
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logDepartmentDeletion(admin, departmentId, department.getDepartmentName(), ipAddress);
     }
 }

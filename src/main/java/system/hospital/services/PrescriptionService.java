@@ -22,6 +22,11 @@ public class PrescriptionService {
     private MedicalRecordEntryRepository medicalRecordEntryRepository;
 
     @Autowired
+    private NotificationService notificationService;
+
+
+
+    @Autowired
     private DoctorRepository doctorRepository;
 
     @Autowired
@@ -32,6 +37,8 @@ public class PrescriptionService {
 
     @Autowired
     private PrescriptionRepository prescriptionRepository;
+    @Autowired
+    private ActivityLogService activityLogService;
 
     public List<PrescriptionResponseDTO> addPrescriptions(List<PrescriptionRequestDTO> prescriptionRequestDTOS) {
         return prescriptionRequestDTOS.stream().map(dto-> {
@@ -53,6 +60,16 @@ public class PrescriptionService {
             Prescription prescription = PrescriptionMapper.toEntity(dto, doctor, patient,recordEntry);
 
             Prescription savedPrescription = prescriptionRepository.save(prescription);
+            User admin = new User();
+            admin.setUserId(1); // example ID
+            admin.setUsername("admin");
+            admin.setUserType("ADMIN");
+
+            String ipAddress = "192.168.1.100";
+
+            activityLogService.logPrescriptionCreation(admin, savedPrescription.getPrescriptionId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+
             return PrescriptionMapper.toDto(savedPrescription);
         }).collect(Collectors.toList());
     }
@@ -82,25 +99,74 @@ public class PrescriptionService {
             prescription.setInstructions(dto.getInstructions());
 
             Prescription updatedPrescription = prescriptionRepository.save(prescription);
+            User patientUser = userRepository.findById(patient.getPatientId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Patient user not found with ID: " + patient.getPatientId()));
+
+            notificationService.createPrescriptionNotification(patientUser, doctor.getUser().getUsername());
+            User admin = new User();
+            admin.setUserId(1); // example ID
+            admin.setUsername("admin");
+            admin.setUserType("ADMIN");
+
+            String ipAddress = "192.168.1.100";
+
+            activityLogService.logPrescriptionUpdate(admin, updatedPrescription.getPrescriptionId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+
             return PrescriptionMapper.toDto(updatedPrescription);
         }).collect(Collectors.toList());
     }
 
     public List<PrescriptionResponseDTO> getAllPrescriptions() {
-        return prescriptionRepository.findAll().stream()
+        List<PrescriptionResponseDTO> result = prescriptionRepository.findAll().stream()
                 .map(PrescriptionMapper::toDto)
                 .collect(Collectors.toList());
+
+        // Assume admin and IP
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logAllPrescriptionsAccess(admin, result.size(), ipAddress);
+
+        return result;
     }
 
-    public PrescriptionResponseDTO getPrescriptionById(int id) {
-        Prescription prescription = prescriptionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + id + " not found."));
-        return PrescriptionMapper.toDto(prescription);
-    }
 
-    public void deletePrescription(int id) {
-        Prescription prescription = prescriptionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + id));
-        prescriptionRepository.delete(prescription);
-    }
+        public PrescriptionResponseDTO getPrescriptionById(int id) {
+            Prescription prescription = prescriptionRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + id + " not found."));
+
+            // Assume admin and IP
+            User admin = new User();
+            admin.setUserId(1);
+            admin.setUsername("admin");
+            admin.setUserType("ADMIN");
+
+            String ipAddress = "192.168.1.100";
+
+            activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+
+            return PrescriptionMapper.toDto(prescription);
+        }
+
+        public void deletePrescription(int id) {
+            Prescription prescription = prescriptionRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + id));
+
+            prescriptionRepository.delete(prescription);
+
+            // Assume admin and IP
+            User admin = new User();
+            admin.setUserId(1);
+            admin.setUsername("admin");
+            admin.setUserType("ADMIN");
+
+            String ipAddress = "192.168.1.100";
+
+            activityLogService.logPrescriptionDeletion(admin, prescription.getPrescriptionId(), ipAddress);
+        }
 }

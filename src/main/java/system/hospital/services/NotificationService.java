@@ -71,4 +71,50 @@ public class NotificationService {
         return NotificationMapper.toDTO(saved);
     }
 
+
+    public NotificationDTO createPrescriptionNotification(User recipient, String doctorName) {
+        NotificationDTO dto = new NotificationDTO();
+        dto.setRecipientUserId(recipient.getUserId());
+        dto.setSenderType("System");
+        dto.setNotificationType("Prescription");
+        dto.setMessage("A new prescription has been issued by Dr. " + doctorName + ".");
+        dto.setSentTimestamp(LocalDateTime.now());
+        dto.setStatus("Pending");
+        dto.setDeliveryMethod("SMS");
+
+        Notification notification = NotificationMapper.toEntity(dto, recipient);
+        Notification saved = notificationRepository.save(notification);
+        return NotificationMapper.toDTO(saved);
+    }
+
+    public NotificationDTO createAppointmentNotification(User recipient, LocalDateTime appointmentDateTime) {
+        NotificationDTO dto = new NotificationDTO();
+        dto.setRecipientUserId(recipient.getUserId());
+        dto.setSenderType("System");
+        dto.setNotificationType("AppointmentBooking");
+        dto.setMessage("Your appointment has been booked for " + appointmentDateTime.toString() + ".");
+        dto.setSentTimestamp(LocalDateTime.now());
+        dto.setStatus("Pending");
+        dto.setDeliveryMethod("SMS");
+
+        Notification notification = NotificationMapper.toEntity(dto, recipient);
+        Notification saved = notificationRepository.save(notification);
+        return NotificationMapper.toDTO(saved);
+    }
+
+    public NotificationDTO createAppointmentUpdateNotification2(User recipient, String message) {
+        NotificationDTO dto = new NotificationDTO();
+        dto.setRecipientUserId(recipient.getUserId());
+        dto.setSenderType("System");
+        dto.setNotificationType("AppointmentUpdate");
+        dto.setMessage(message);
+        dto.setSentTimestamp(LocalDateTime.now());
+        dto.setStatus("Pending");
+        dto.setDeliveryMethod("SMS");
+
+        Notification notification = NotificationMapper.toEntity(dto, recipient);
+        Notification saved = notificationRepository.save(notification);
+        return NotificationMapper.toDTO(saved);
+    }
+
 }

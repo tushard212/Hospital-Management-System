@@ -153,4 +153,196 @@ public class ActivityLogService {
 
         activityLogRepository.save(log);
     }
+
+    public void logTestTypeCreation(User admin, String testTypeName, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(admin);
+        log.setActionType("TestTypeCreation");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Test type '" + testTypeName + "' created by admin '" + admin.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+    public void logTestTypeAccess(User user, int testTypeId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("TestTypeAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Test type with ID " + testTypeId + " accessed by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logAllTestTypesAccess(User user, int count, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("AllTestTypesAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Accessed all test types. Total count: " + count + " by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logTestTypeUpdate(User user, int testTypeId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("TestTypeUpdate");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Test type with ID " + testTypeId + " updated by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logTestTypeDeletion(User user, String testTypeName, int testTypeId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("TestTypeDeletion");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Test type '" + testTypeName + "' (ID: " + testTypeId + ") deleted by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+    public void logPrescriptionCreation(User admin, int prescriptionId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(admin);
+        log.setActionType("PrescriptionCreation");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Prescription ID " + prescriptionId + " created for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logPrescriptionUpdate(User user, int prescriptionId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("PrescriptionUpdate");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Prescription ID " + prescriptionId + " updated for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logAllPrescriptionsAccess(User user, int count, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("AllPrescriptionsAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Accessed all prescriptions. Total count: " + count + " by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+        activityLogRepository.save(log);
+    }
+
+    public void logPrescriptionAccess(User user, int prescriptionId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("PrescriptionAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Accessed prescription with ID: " + prescriptionId + " by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+        activityLogRepository.save(log);
+    }
+
+    public void logPrescriptionDeletion(User user, int prescriptionId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("PrescriptionDeletion");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Deleted prescription with ID: " + prescriptionId + " by '" + user.getUsername() + "'.");
+        log.setIpAddress(ipAddress);
+        activityLogRepository.save(log);
+    }
+
+    public void logMedicalRecordCreation(User user, int recordEntryId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("MedicalRecordCreation");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Medical record entry ID " + recordEntryId + " created for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+    public void logMedicalRecordUpdate(User user, int recordEntryId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("MedicalRecordUpdate");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Medical record entry ID " + recordEntryId + " updated for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logMedicalRecordAccess(User user, int recordEntryId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("MedicalRecordAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Accessed medical record ID " + recordEntryId + " for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logMedicalRecordDeletion(User user, int recordEntryId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("MedicalRecordDeletion");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Deleted medical record ID " + recordEntryId + " for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+    public void logDepartmentDeletion(User user, int departmentId, String departmentName, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("DepartmentDeletion");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Deleted department '" + departmentName + "' with ID " + departmentId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logAppointmentBooking(User user, int appointmentId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("AppointmentBooking");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Booked appointment ID " + appointmentId + " for patient ID " + patientId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+    public void logAppointmentUpdate(User user, int appointmentId, int doctorId, int patientId, String status, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("AppointmentUpdate");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Updated appointment ID " + appointmentId + " to status '" + status + "' for patient ID " + patientId + " with doctor ID " + doctorId + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+    public void logAppointmentAccess(User user, int appointmentId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("AppointmentAccess");
+        log.setActionTimestamp(LocalDateTime.now());
+        log.setDetails("Accessed appointment ID " + appointmentId + " for patient ID " + patientId + (doctorId != -1 ? " with doctor ID " + doctorId : "") + ".");
+        log.setIpAddress(ipAddress);
+
+        activityLogRepository.save(log);
+    }
+
+
 }

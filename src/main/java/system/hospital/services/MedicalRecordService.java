@@ -28,6 +28,9 @@ public class MedicalRecordService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private ActivityLogService activityLogService;
+
     public MedicalRecordResponseDTO createMedicalRecord(MedicalRecordEntryDTO dto) {
         Doctor doctor = doctorRepository.findById(dto.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + dto.getDoctorId() + " not found."));
@@ -47,6 +50,16 @@ public class MedicalRecordService {
         MedicalRecordEntry medicalRecordEntry = MedicalRecordMapper.toEntity(dto, doctor, patient);
 
         MedicalRecordEntry saved = medicalRecordEntryRepository.save(medicalRecordEntry);
+        User admin = new User();
+        admin.setUserId(1); // example ID
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logMedicalRecordCreation(admin, saved.getRecordEntryId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+
         return MedicalRecordMapper.toDto(saved, doctorDetailsDTO, patientDetailsDTO);
     }
 
@@ -73,6 +86,15 @@ public class MedicalRecordService {
         medicalRecordEntry.setTreatmentPlan(dto.getTreatmentPlan());
         medicalRecordEntry.setDiagnosis(dto.getDiagnosis());
         MedicalRecordEntry savedRecord = medicalRecordEntryRepository.save(medicalRecordEntry);
+        User admin = new User();
+        admin.setUserId(1); // Example admin ID
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logMedicalRecordUpdate(admin, savedRecord.getRecordEntryId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
 
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
@@ -80,6 +102,13 @@ public class MedicalRecordService {
     }
 
     public List<MedicalRecordResponseDTO> getAllMedicalRecords() {
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
         return medicalRecordEntryRepository.findAll().stream()
                 .map(medicalRecordEntry -> {
                     Doctor doctor = doctorRepository.findById(medicalRecordEntry.getDoctor().getDoctorId())
@@ -93,6 +122,8 @@ public class MedicalRecordService {
 
                     PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
                     DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
+                    activityLogService.logMedicalRecordAccess(admin, medicalRecordEntry.getRecordEntryId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
                     return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
                 })
                 .collect(Collectors.toList());
@@ -112,12 +143,39 @@ public class MedicalRecordService {
 
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logMedicalRecordAccess(admin, id, doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+
         return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
     }
 
     public void deleteMedicalRecord(int id) {
         MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Medical Record not found with ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Medical Record not found with ID: " + id));
+
         medicalRecordEntryRepository.delete(recordEntry);
+
+        // Activity logging
+        User admin = new User();
+        admin.setUserId(1); // Example admin ID
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logMedicalRecordDeletion(
+                admin,
+                id,
+                recordEntry.getDoctor().getDoctorId(),
+                recordEntry.getPatient().getPatientId(),
+                ipAddress
+        );
     }
 }

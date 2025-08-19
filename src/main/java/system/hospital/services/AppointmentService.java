@@ -34,6 +34,12 @@ public class AppointmentService {
     @Autowired
     public DoctorRepository doctorRepository;
 
+    @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
+    private ActivityLogService  activityLogService;
+
     public AppointmentResponseDTO bookAppointment(AppointmentRequestDTO dto) throws IllegalArgumentException {
         boolean exists = appointmentRepository.existsByPatient_PatientIdAndAppointmentDateTime(
                 dto.getPatientId(), dto.getAppointmentDateTime()
@@ -49,6 +55,18 @@ public class AppointmentService {
         Appointment appointment = AppointmentMapper.toEntity(dto, patient);
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
+        User patientUser = patient.getUser(); // assuming Patient has a User reference
+        notificationService.createAppointmentNotification(patientUser, savedAppointment.getAppointmentDateTime());
+
+        // Activity logging
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logAppointmentBooking(admin, savedAppointment.getAppointmentId(), patient.getPatientId(), ipAddress);
 
         return AppointmentMapper.toDto(savedAppointment);
     }
@@ -82,10 +100,38 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with id: " + appointment.getPatient().getPatientId() + " not found."));
 
         Appointment updatedAppointment = appointmentRepository.save(appointment);
+        // Notify patient
+        String message;
+        switch (status.toLowerCase()) {
+            case "rescheduled":
+                message = "Your appointment has been rescheduled to " + updateDTO.getAppointmentDateTime() + ".";
+                break;
+            case "confirmed":
+                message = "Your appointment has been confirmed with Dr. " + doctor.getUser().getUsername() + ".";
+                break;
+            case "cancelled":
+                message = "Your appointment has been cancelled. Reason: " + updateDTO.getCancellationReason();
+                break;
+            default:
+                message = "Your appointment status has been updated.";
+        }
+
+        notificationService.createAppointmentUpdateNotification2(patientUser, message);
+
         User doctorUser = userRepository.findById(updatedAppointment.getDoctor().getDoctorId()).orElse(null);
 
         DoctorDetailsDTO doctorDetails = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
         PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logAppointmentUpdate(admin, appointmentId, doctor.getDoctorId(), patient.getPatientId(), status, ipAddress);
+
+
 
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
@@ -96,6 +142,12 @@ public class AppointmentService {
         if (appointments.isEmpty()) {
             throw new ResourceNotFoundException("No appointments found in the system.");
         }
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
 
         return appointments.stream().map(appointment -> {
             User patientUser = userRepository.findById(appointment.getPatient().getPatientId())
@@ -117,6 +169,8 @@ public class AppointmentService {
             }
 
             PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+            activityLogService.logAppointmentAccess(admin, appointment.getAppointmentId(), appointment.getDoctor() != null ? appointment.getDoctor().getDoctorId() : -1, patient.getPatientId(), ipAddress);
+
             return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
         }).collect(Collectors.toList());
     }
@@ -144,6 +198,16 @@ public class AppointmentService {
         }
 
         PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+        User admin = new User();
+        admin.setUserId(1);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logAppointmentAccess(admin, appointment.getAppointmentId(),
+                appointment.getDoctor() != null ? appointment.getDoctor().getDoctorId() : -1, patient.getPatientId(), ipAddress);
+
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
 }
