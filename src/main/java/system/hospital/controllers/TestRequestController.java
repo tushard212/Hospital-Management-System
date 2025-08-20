@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
+import system.hospital.entities.User;
 import system.hospital.services.PrescriptionService;
 import system.hospital.services.TestRequestService;
 
@@ -41,6 +42,19 @@ public class TestRequestController {
         );
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PutMapping("/{requestId}/assign")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> assignTestRequest(@PathVariable int requestId) {
+        UserResponseDTO userResponseDTO = testRequestService.assignLabTech(requestId);
+
+        ApiResponse<UserResponseDTO> response = new ApiResponse<>(
+                200,
+                "Lab Technician assigned successfully.",
+                userResponseDTO
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping

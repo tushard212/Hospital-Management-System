@@ -11,5 +11,5 @@ import java.util.Optional;
 @Repository
 public interface LabTechnicianRepository extends JpaRepository<LabTechnician, Integer> {
     int countByDepartment_DepartmentId(int departmentId);
-    List<LabTechnician> findAllByApprovalStatus(String status);
+    List<LabTechnician> findAllByApprovalStatusIgnoreCase(String status);
 }

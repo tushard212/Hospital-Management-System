@@ -41,7 +41,7 @@ public class TestTypeController {
         return ResponseEntity.ok(new ApiResponse<>(200, "Test Types retrieved successfully", testTypeResponseDTO));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}/update")
     public ResponseEntity<ApiResponse<TestTypeResponseDTO>> updateTestType(@PathVariable int id, @RequestBody TestTypeRequestDTO dto) {
         TestTypeResponseDTO savedTest = testTypeService.updateTestType(id,dto);
 

@@ -8,5 +8,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class DiagnosticReportResponseDTO {
-
+    private LabTechDetailsDTO labTechDetailsDTO;
+    private TestRequestResponseDTO testRequestResponseDTO;
+//    private TestTypeResponseDTO testTypeResponseDTO;
+    private String detailedResults;
+    private String resultsSummary;
 }

@@ -23,6 +23,8 @@ public class TestRequestMapper {
         dto.setClinicalNotes(testRequest.getClinicalNotes());
         dto.setMedicalRecordResponseDTO(responseDTO);
         dto.setPrescriptionResponseDTO(prescriptionResponseDTO);
+        TestTypeResponseDTO testTypeResponseDTO=TestTypeMapper.toDto(testRequest.getTestType());
+        dto.setTestTypeResponseDTO(testTypeResponseDTO);
         return dto;
     }
 }

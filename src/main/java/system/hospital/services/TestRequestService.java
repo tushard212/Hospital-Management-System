@@ -11,6 +11,7 @@ import system.hospital.repositories.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,6 +39,9 @@ public class TestRequestService {
 
     @Autowired
     private TestTypeRepository testTypeRepository;
+
+    @Autowired
+    private LabTechnicianRepository labTechnicianRepository;
 
     @Autowired
     private ActivityLogService activityLogService;
@@ -121,6 +125,30 @@ public class TestRequestService {
         //activityLogService.logPrescriptionCreation(admin, savedPrescription.getPrescriptionId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
 
         return TestRequestMapper.toDto(updatedTestRequest, medicalRecordResponseDTO, dtoList);
+    }
+
+    public UserResponseDTO assignLabTech(int id) {
+        TestRequest testRequest=testRequestRepository.findById(id)
+                .orElseThrow(()->new ResourceNotFoundException("Test Request with ID: "+id+" not found."));
+        if(testRequest.getStatus().equalsIgnoreCase("assigned") || testRequest.getStatus().equalsIgnoreCase("completed")){
+            throw new AccessDeniedException("Lab Technician is already assigned or test request is completed.");
+        }
+        List<LabTechnician> labTechnicians=labTechnicianRepository.findAllByApprovalStatusIgnoreCase("approved");
+        List<Integer> list=new ArrayList<>();
+        for(LabTechnician labTechnician:labTechnicians){
+            list.add(labTechnician.getLabTechId());
+        }
+
+        Random random = new Random();
+        int randomLabTechId = list.get(random.nextInt(list.size()));
+        LabTechnician labTechnician=labTechnicianRepository.findById(randomLabTechId)
+                .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found."));
+        User user=userRepository.findById(randomLabTechId)
+                .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found"));
+
+        testRequest.setStatus("Assigned");
+        testRequestRepository.save(testRequest);
+        return UserMapper.toDto(user,null,null,labTechnician,null);
     }
 
     public List<TestRequestResponseDTO> getAllTestRequests() {

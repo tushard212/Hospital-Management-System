@@ -12,5 +12,6 @@ import java.util.List;
 public class TestRequestResponseDTO {
     private MedicalRecordResponseDTO medicalRecordResponseDTO;
     private List<PrescriptionResponseDTO> prescriptionResponseDTO;
+    private TestTypeResponseDTO testTypeResponseDTO;
     private String clinicalNotes;
 }
