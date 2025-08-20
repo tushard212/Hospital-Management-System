@@ -9,6 +9,7 @@ import system.hospital.mappers.ActivityLogMapper;
 import system.hospital.repositories.ActivityLogRepository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class ActivityLogService {
@@ -80,16 +81,47 @@ public class ActivityLogService {
         return ActivityLogMapper.toDTO(saved);
     }
 
-    public void logBulkUserAccess(int count, String ipAddress) {
+    public void logBulkUserAccess(int count, String userType, String ipAddress) {
         ActivityLog log = new ActivityLog();
-         // Optional: could be system/admin ID if available
-        log.setActionType("BulkUserAccess");
-        log.setActionTimestamp(LocalDateTime.now());
-        log.setDetails("Retrieved all users. Total count: " + count);
-        log.setIpAddress(ipAddress);
+        User user=new User();
+        user.setUserType(userType);
+        user.setUserId(3);
+        user.setUsername("admin");
+        if(userType.equalsIgnoreCase("admin")){
+            log.setActionType("BulkAdminsAccess");
+            log.setActionTimestamp(LocalDateTime.now());
+            log.setDetails("Retrieved all Admins. Total count: " + count);
+            log.setIpAddress(ipAddress);
+            log.setUser(user);
+        }else if(userType.equalsIgnoreCase("doctor")){
+            log.setActionType("BulkDoctorsAccess");
+            log.setActionTimestamp(LocalDateTime.now());
+            log.setDetails("Retrieved all Doctors. Total count: " + count);
+            log.setIpAddress(ipAddress);
+            log.setUser(user);
+        }else if(userType.equalsIgnoreCase("patient")){
+            log.setActionType("BulkPatientsAccess");
+            log.setActionTimestamp(LocalDateTime.now());
+            log.setDetails("Retrieved all Patients. Total count: " + count);
+            log.setIpAddress(ipAddress);
+            log.setUser(user);
+        }else if(userType.equalsIgnoreCase("labtech")){
+            log.setActionType("BulkLabTechAccess");
+            log.setActionTimestamp(LocalDateTime.now());
+            log.setDetails("Retrieved all LabTech. Total count: " + count);
+            log.setIpAddress(ipAddress);
+            log.setUser(user);
+        }else {
+            log.setActionType("BulkUserAccess");
+            log.setActionTimestamp(LocalDateTime.now());
+            log.setDetails("Retrieved all users. Total count: " + count);
+            log.setIpAddress(ipAddress);
+            log.setUser(user);
+        }
 
         activityLogRepository.save(log);
     }
+
     public void logUserDeletion(User user, String ipAddress) {
         ActivityLog log = new ActivityLog();
 //        log.setUserId(user.getUserId());
@@ -97,16 +129,18 @@ public class ActivityLogService {
         log.setActionTimestamp(LocalDateTime.now());
         log.setDetails("User '" + user.getUsername() + "' deleted.");
         log.setIpAddress(ipAddress);
+        log.setUser(user);
 
         activityLogRepository.save(log);
     }
-    public void logLoginAttempt(String username, boolean success, String ipAddress, String reason) {
+    public void logLoginAttempt(User user,String username, boolean success, String ipAddress, String reason) {
         ActivityLog log = new ActivityLog();
 //        log.setUserId(null); // Optional: resolve userId if needed
         log.setActionType("LoginAttempt");
         log.setActionTimestamp(LocalDateTime.now());
         log.setDetails("Login attempt for username '" + username + "': " + reason);
         log.setIpAddress(ipAddress);
+        log.setUser(user);
 //        log.setStatus(success ? "SUCCESS" : "FAILURE");
 
         activityLogRepository.save(log);
@@ -135,17 +169,25 @@ public class ActivityLogService {
 
     public void logDepartmentAccess( int departmentId, String ipAddress) {
         ActivityLog log = new ActivityLog();
-//        log.setUser(user);
+        User user=new User();
+        user.setUserId(3);
+        user.setUsername("admin");
+        user.setUserType("admin");
+        log.setUser(user);
         log.setActionType("DepartmentAccess");
         log.setActionTimestamp(LocalDateTime.now());
-        log.setDetails( "' accessed department with ID: " + departmentId);
+        log.setDetails( "'Accessed department with ID: " + departmentId);
         log.setIpAddress(ipAddress);
 
         activityLogRepository.save(log);
     }
     public void logAllDepartmentsAccess( int id,String ipAddress) {
         ActivityLog log = new ActivityLog();
-//        log.setUser();
+        User user=new User();
+        user.setUserId(3);
+        user.setUsername("admin");
+        user.setUserType("admin");
+        log.setUser(user);
         log.setActionType("AllDepartmentsAccess");
         log.setActionTimestamp(LocalDateTime.now());
         log.setDetails( "' accessed all departments list.");

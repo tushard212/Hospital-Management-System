@@ -24,8 +24,6 @@ public class PrescriptionService {
     @Autowired
     private NotificationService notificationService;
 
-
-
     @Autowired
     private DoctorRepository doctorRepository;
 
@@ -41,27 +39,23 @@ public class PrescriptionService {
     private ActivityLogService activityLogService;
 
     public List<PrescriptionResponseDTO> addPrescriptions(List<PrescriptionRequestDTO> prescriptionRequestDTOS) {
-        return prescriptionRequestDTOS.stream().map(dto-> {
+        return prescriptionRequestDTOS.stream().map(dto -> {
             MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(dto.getRecordEntryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + dto.getRecordEntryId() + " not found."));
             Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
                     .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
             Patient patient = patientRepository.findById(recordEntry.getPatient().getPatientId())
                     .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
-//            User doctorUSer = userRepository.findById(dto.getDoctorId())
-//                    .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + dto.getDoctorId() + " not found."));
-//            User patientUser = userRepository.findById(dto.getPatientId())
-//                    .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " not found."));
 
             if (!doctor.getApprovalStatus().equalsIgnoreCase("approved")) {
                 throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
             }
 
-            Prescription prescription = PrescriptionMapper.toEntity(dto, doctor, patient,recordEntry);
+            Prescription prescription = PrescriptionMapper.toEntity(dto, doctor, patient, recordEntry);
 
             Prescription savedPrescription = prescriptionRepository.save(prescription);
             User admin = new User();
-            admin.setUserId(1); // example ID
+            admin.setUserId(3); // example ID
             admin.setUsername("admin");
             admin.setUserType("ADMIN");
 
@@ -75,15 +69,15 @@ public class PrescriptionService {
     }
 
     public List<PrescriptionResponseDTO> updatePrescription(List<PrescriptionRequestDTO> dtoList) {
-        return dtoList.stream().map(dto-> {
-            Prescription prescription=prescriptionRepository.findById(dto.getPrescriptionId())
-                    .orElseThrow(()->new ResourceNotFoundException("Prescription with ID: "+dto.getPrescriptionId()+" not found."));
+        return dtoList.stream().map(dto -> {
+            Prescription prescription = prescriptionRepository.findById(dto.getPrescriptionId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + dto.getPrescriptionId() + " not found."));
             MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(dto.getRecordEntryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + dto.getRecordEntryId() + " not found."));
             Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " +recordEntry.getDoctor().getDoctorId() + " not found."));
+                    .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
             Patient patient = patientRepository.findById(recordEntry.getPatient().getPatientId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + recordEntry.getPatient().getPatientId()+ " not found."));
+                    .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
 
             if (!doctor.getApprovalStatus().equalsIgnoreCase("approved")) {
                 throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
@@ -104,7 +98,7 @@ public class PrescriptionService {
 
             notificationService.createPrescriptionNotification(patientUser, doctor.getUser().getUsername());
             User admin = new User();
-            admin.setUserId(1); // example ID
+            admin.setUserId(3); // example ID
             admin.setUsername("admin");
             admin.setUserType("ADMIN");
 
@@ -124,7 +118,7 @@ public class PrescriptionService {
 
         // Assume admin and IP
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -136,37 +130,37 @@ public class PrescriptionService {
     }
 
 
-        public PrescriptionResponseDTO getPrescriptionById(int id) {
-            Prescription prescription = prescriptionRepository.findById(id)
-                    .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + id + " not found."));
+    public PrescriptionResponseDTO getPrescriptionById(int id) {
+        Prescription prescription = prescriptionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + id + " not found."));
 
-            // Assume admin and IP
-            User admin = new User();
-            admin.setUserId(1);
-            admin.setUsername("admin");
-            admin.setUserType("ADMIN");
+        // Assume admin and IP
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
 
-            String ipAddress = "192.168.1.100";
+        String ipAddress = "192.168.1.100";
 
-            activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
 
-            return PrescriptionMapper.toDto(prescription);
-        }
+        return PrescriptionMapper.toDto(prescription);
+    }
 
-        public void deletePrescription(int id) {
-            Prescription prescription = prescriptionRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + id));
+    public void deletePrescription(int id) {
+        Prescription prescription = prescriptionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + id));
 
-            prescriptionRepository.delete(prescription);
+        prescriptionRepository.delete(prescription);
 
-            // Assume admin and IP
-            User admin = new User();
-            admin.setUserId(1);
-            admin.setUsername("admin");
-            admin.setUserType("ADMIN");
+        // Assume admin and IP
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
 
-            String ipAddress = "192.168.1.100";
+        String ipAddress = "192.168.1.100";
 
-            activityLogService.logPrescriptionDeletion(admin, prescription.getPrescriptionId(), ipAddress);
-        }
+        activityLogService.logPrescriptionDeletion(admin, prescription.getPrescriptionId(), ipAddress);
+    }
 }

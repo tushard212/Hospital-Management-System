@@ -58,7 +58,6 @@ public class DepartmentService {
         User adminUser = userRepository.findById(dto.getAdminId())
                 .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with ID: " + dto.getAdminId()));
 
-
         notificationService.createDepartmentAddedNotification(dto.getAdminId(), department.getDepartmentName());
         activityLogService.logDepartmentCreation(adminUser, department.getDepartmentName(),request.getRemoteAddr() );
 
@@ -78,8 +77,8 @@ public class DepartmentService {
             throw new AccessDeniedException("Access Denied for user: " + dto.getUserType() + ", only admins can add departments.");
         }
         String oldName = existingDepartment.getDepartmentName();
-        String oldDescription = existingDepartment.getDescription();
-        String oldServices = existingDepartment.getServicesOffered();
+//        String oldDescription = existingDepartment.getDescription();
+//        String oldServices = existingDepartment.getServicesOffered();
 
         existingDepartment.setDepartmentName(dto.getDepartmentName());
         existingDepartment.setDescription(dto.getDescription());

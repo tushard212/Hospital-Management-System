@@ -64,10 +64,6 @@ public class UserService {
     private HttpServletRequest request;
 
 
-
-//    @Autowired
-//    private NotificationDTO notificationDTO;
-
     // Register a new user
     public UserResponseDTO registerUser(UserRegistrationDTO dto) throws IllegalArgumentException {
         NotificationDTO notificationDTO=null;
@@ -146,7 +142,6 @@ public class UserService {
             // Create and save notification
 //            Notification notification = new Notification();
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
-
             notificationDTO=notificationService.createRegistrationNotification(savedUser);
         } else if ("doctor".equalsIgnoreCase(dto.getUserType())) {
             Doctor doctor = new Doctor();
@@ -169,7 +164,6 @@ public class UserService {
             // Create and save notification
 //            Notification notification = new Notification();
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
-
             notificationDTO= notificationService.createRegistrationNotification(savedUser);
         }
 
@@ -423,8 +417,7 @@ public class UserService {
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
             responseList.add(dto);
         }
-        activityLogService.logBulkUserAccess(users.size(), request.getRemoteAddr());
-
+        activityLogService.logBulkUserAccess(users.size(),"users", request.getRemoteAddr());
 
         return responseList;
     }
@@ -473,7 +466,8 @@ public class UserService {
     }
 
     public List<UserResponseDTO> getAllDoctors() {
-        List<User> users = userRepository.findAllByUserTypeIgnoreCase("doctor");
+        String userType="doctor";
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase(userType);
         if (users.isEmpty()) {
             throw new ResourceNotFoundException("No doctors found in Table.");
         }
@@ -491,11 +485,14 @@ public class UserService {
             responseList.add(dto);
         }
 
+        activityLogService.logBulkUserAccess(users.size(),userType, request.getRemoteAddr());
+
         return responseList;
     }
 
     public List<UserResponseDTO> getAllAdmins() {
-        List<User> users = userRepository.findAllByUserTypeIgnoreCase("admin");
+        String userType="admin";
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase(userType);
         if (users.isEmpty()) {
             throw new ResourceNotFoundException("No admins found in Table.");
         }
@@ -512,12 +509,14 @@ public class UserService {
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
             responseList.add(dto);
         }
+        activityLogService.logBulkUserAccess(users.size(),userType, request.getRemoteAddr());
 
         return responseList;
     }
 
     public List<UserResponseDTO> getAllPatients() {
-        List<User> users = userRepository.findAllByUserTypeIgnoreCase("patient");
+        String userType="patient";
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase(userType);
         if (users.isEmpty()) {
             throw new ResourceNotFoundException("No Patients found in Table.");
         }
@@ -534,12 +533,14 @@ public class UserService {
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, patient);
             responseList.add(dto);
         }
+        activityLogService.logBulkUserAccess(users.size(),userType, request.getRemoteAddr());
 
         return responseList;
     }
 
     public List<UserResponseDTO> getAllLabTech() {
-        List<User> users = userRepository.findAllByUserTypeIgnoreCase("labtech");
+        String userType="labtech";
+        List<User> users = userRepository.findAllByUserTypeIgnoreCase(userType);
         if (users.isEmpty()) {
             throw new ResourceNotFoundException("No Lab Technicians found in Table.");
         }
@@ -555,6 +556,7 @@ public class UserService {
             UserResponseDTO dto = UserMapper.toDto(user, doctor, admin, labTech, null);
             responseList.add(dto);
         }
+        activityLogService.logBulkUserAccess(users.size(),userType, request.getRemoteAddr());
 
         return responseList;
     }
@@ -613,7 +615,7 @@ public class UserService {
         String inputHash = Utils.generateHash(newPassword);
 
         boolean isValid=storedHash.equals(inputHash);
-        activityLogService.logLoginAttempt(username, isValid, request.getRemoteAddr(), isValid ? "Login successful" : "Invalid password");
+        activityLogService.logLoginAttempt(user,username, isValid, request.getRemoteAddr(), isValid ? "Login successful" : "Invalid password");
 
         return isValid;
     }

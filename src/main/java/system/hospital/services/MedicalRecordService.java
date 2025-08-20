@@ -87,7 +87,7 @@ public class MedicalRecordService {
         medicalRecordEntry.setDiagnosis(dto.getDiagnosis());
         MedicalRecordEntry savedRecord = medicalRecordEntryRepository.save(medicalRecordEntry);
         User admin = new User();
-        admin.setUserId(1); // Example admin ID
+        admin.setUserId(3); // Example admin ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -103,7 +103,7 @@ public class MedicalRecordService {
 
     public List<MedicalRecordResponseDTO> getAllMedicalRecords() {
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -144,7 +144,7 @@ public class MedicalRecordService {
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -164,7 +164,7 @@ public class MedicalRecordService {
 
         // Activity logging
         User admin = new User();
-        admin.setUserId(1); // Example admin ID
+        admin.setUserId(3); // Example admin ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 

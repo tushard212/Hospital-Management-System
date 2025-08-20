@@ -9,13 +9,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TestRequestDTO {
-    @NotNull(message = "Patient ID is required")
-    private int patientId;
-    @NotNull(message = "Doctor ID is required")
-    private int doctorId;
+    @NotNull(message = "Medical Record ID is required")
+    private int recordId;
     @NotNull(message = "Test Type ID is required")
     private int testTypeId;
-    private int recordEntryId; // Optional link to MedicalRecordEntry
     private String clinicalNotes;
 }
 

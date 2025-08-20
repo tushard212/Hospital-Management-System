@@ -51,8 +51,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         ApiResponse<Void> response = new ApiResponse<>(
                 HttpStatus.CONFLICT.value(),
-//                ex.getMessage(),
-                "Cannot delete department: It is currently assigned to doctors or lab technicians.",
+                ex.getMessage(),
+//                "Cannot delete department: It is currently assigned to doctors or lab technicians.",
                 null
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -62,8 +62,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleConstraintViolation(ConstraintViolationException ex) {
         ApiResponse<Void> response = new ApiResponse<>(
                 HttpStatus.CONFLICT.value(),
-//                ex.getMessage(),
-                "Cannot delete department: It is currently assigned to doctors or lab technicians.",
+                ex.getMessage(),
+//                "Cannot delete department: It is currently assigned to doctors or lab technicians.",
                 null
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

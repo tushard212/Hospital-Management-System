@@ -29,7 +29,7 @@ public class TestTypeService {
         TestType saved = testTypeRepository.save(testType);
         // Assume admin and IP for logging
         User admin = new User();
-        admin.setUserId(1); // example ID
+        admin.setUserId(3); // example ID
         admin.setUsername("admin"); // example username
         admin.setUserType("ADMIN"); // optional, if needed
 
@@ -45,7 +45,7 @@ public class TestTypeService {
                 .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + id));
 
         User admin = new User();
-        admin.setUserId(1); // example ID
+        admin.setUserId(3); // example ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -64,7 +64,7 @@ public class TestTypeService {
 
         // Assume admin and IP for logging
         User admin = new User();
-        admin.setUserId(1); // example ID
+        admin.setUserId(3); // example ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -87,7 +87,7 @@ public class TestTypeService {
         TestType updated = testTypeRepository.save(existing);
 
         User admin = new User();
-        admin.setUserId(1); // example ID
+        admin.setUserId(3); // example ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -103,7 +103,7 @@ public class TestTypeService {
         TestType testType = testTypeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + id));
         User admin = new User();
-        admin.setUserId(1); // example ID
+        admin.setUserId(3); // example ID
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 

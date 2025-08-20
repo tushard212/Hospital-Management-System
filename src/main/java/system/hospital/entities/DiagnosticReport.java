@@ -32,6 +32,4 @@ public class DiagnosticReport {
     private String resultsSummary;
     @Column(name = "detailed_results", columnDefinition = "TEXT")
     private String detailedResults;
-// Getters and Setters
-//...
 }

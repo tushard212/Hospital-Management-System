@@ -1,0 +1,63 @@
+package system.hospital.controllers;
+
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import system.hospital.dto.*;
+import system.hospital.services.PrescriptionService;
+import system.hospital.services.TestRequestService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/test-requests")
+public class TestRequestController {
+    @Autowired
+    private TestRequestService testRequestService;
+
+    @PostMapping("/add")
+    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> createTestRequest(@Valid @RequestBody TestRequestDTO dto) {
+        TestRequestResponseDTO savedTestRequests = testRequestService.addTestRequest(dto);
+
+        ApiResponse<TestRequestResponseDTO> response = new ApiResponse<>(
+                201,
+                "Test Request added successfully",
+                savedTestRequests
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/{testId}/update")
+    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> updateTestRequest(@PathVariable int testId,@Valid @RequestBody TestRequestDTO requestDTO) {
+        TestRequestResponseDTO savedTestRequests = testRequestService.updateTestRequest(testId,requestDTO);
+
+        ApiResponse<TestRequestResponseDTO> response = new ApiResponse<>(
+                200,
+                "Test Request updated successfully",
+                savedTestRequests
+        );
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<TestRequestResponseDTO>>> getAllTestRequests() {
+        List<TestRequestResponseDTO> dtoList = testRequestService.getAllTestRequests();
+        return ResponseEntity.ok(new ApiResponse<>(200, "Test Requests retrieved successfully", dtoList));
+    }
+
+    @GetMapping("/{testId}")
+    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> getTestRequest(@PathVariable int testId) {
+        TestRequestResponseDTO dto = testRequestService.getTestRequestById(testId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Test Request retrieved successfully", dto));
+    }
+
+    @DeleteMapping("/{testId}/delete")
+    public ResponseEntity<ApiResponse<Void>> deleteTestRequest(@PathVariable int testId) {
+        testRequestService.deleteTestRequest(testId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Test Request deleted successfully", null));
+    }
+}

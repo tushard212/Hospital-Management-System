@@ -15,8 +15,6 @@ import system.hospital.repositories.DoctorRepository;
 import system.hospital.repositories.PatientRepository;
 import system.hospital.repositories.UserRepository;
 
-import javax.print.Doc;
-import java.util.InputMismatchException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -60,7 +58,7 @@ public class AppointmentService {
 
         // Activity logging
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -123,15 +121,13 @@ public class AppointmentService {
         DoctorDetailsDTO doctorDetails = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
         PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
 
         activityLogService.logAppointmentUpdate(admin, appointmentId, doctor.getDoctorId(), patient.getPatientId(), status, ipAddress);
-
-
 
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
@@ -143,7 +139,7 @@ public class AppointmentService {
             throw new ResourceNotFoundException("No appointments found in the system.");
         }
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
@@ -199,7 +195,7 @@ public class AppointmentService {
 
         PatientDetailsDTO patientDetails = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         User admin = new User();
-        admin.setUserId(1);
+        admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
