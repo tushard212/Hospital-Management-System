@@ -55,9 +55,11 @@ public class DiagnosticReportService {
         }
         TestRequest testRequest = testRequestRepository.findById(dto.getRequestId())
                 .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + dto.getRequestId() + " not found."));
+
         if (!testRequest.getStatus().equalsIgnoreCase("assigned")) {
             throw new AccessDeniedException("Report generation denied: A lab technician has not yet been assigned to this test request.");
         }
+
         LabTechnician labTechnician = labTechnicianRepository.findById(dto.getLabTechId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lab Technician with ID: " + dto.getLabTechId() + " not found."));
         MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(testRequest.getMedicalRecordEntry().getRecordEntryId())

@@ -7,6 +7,26 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+//@Configuration
+//public class SwaggerConfig {
+//
+//    @Bean
+//    public OpenAPI customOpenAPI() {
+//        return new OpenAPI()
+//                .info(new Info()
+//                        .title("Hospital Management Api")
+//                        .description("RESTful API for a Hospital Management  ")
+//                        .version("1.0.0"))
+//                .components(new Components()
+//                        .addSecuritySchemes("basicAuth",
+//                                new SecurityScheme()
+//                                        .type(SecurityScheme.Type.HTTP)
+//                                        .scheme("basic")
+//                                        .in(SecurityScheme.In.HEADER)
+//                                        .bearerFormat("basic")));
+//    }
+//}
+
 @Configuration
 public class SwaggerConfig {
 
@@ -14,15 +34,16 @@ public class SwaggerConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Hospital Management Api")
-                        .description("RESTful API for a Hospital Management  ")
+                        .title("Hospital Management API")
+                        .description("RESTful API for Hospital Management")
                         .version("1.0.0"))
                 .components(new Components()
                         .addSecuritySchemes("basicAuth",
                                 new SecurityScheme()
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("basic")
-                                        .in(SecurityScheme.In.HEADER)
-                                        .bearerFormat("basic")));
+                                        .in(SecurityScheme.In.HEADER)))
+                .addSecurityItem(new io.swagger.v3.oas.models.security.SecurityRequirement()
+                        .addList("basicAuth"));
     }
 }

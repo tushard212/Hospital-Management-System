@@ -54,7 +54,7 @@ public class TestTypeController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}/delete")
     public ResponseEntity<ApiResponse<Void>> deleteTestType(@PathVariable int id) {
         testTypeService.deleteTestType(id);
         return ResponseEntity.ok(new ApiResponse<>(200, "Test Type deleted successfully", null));

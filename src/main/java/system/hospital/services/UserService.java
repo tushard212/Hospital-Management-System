@@ -5,10 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import system.hospital.dto.NotificationDTO;
-import system.hospital.dto.UserRegistrationDTO;
-import system.hospital.dto.UserResponseDTO;
+import system.hospital.dto.*;
 import system.hospital.entities.*;
 import system.hospital.exceptions.AccessDeniedException;
 import system.hospital.exceptions.ResourceAlreadyExistsException;
@@ -17,9 +14,6 @@ import system.hospital.mappers.UserMapper;
 import system.hospital.repositories.*;
 import system.hospital.utility.Utils;
 
-import javax.print.Doc;
-import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -67,22 +61,29 @@ public class UserService {
     // Register a new user
     public UserResponseDTO registerUser(UserRegistrationDTO dto) throws IllegalArgumentException {
         NotificationDTO notificationDTO=null;
-        // Validate unique username
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new ResourceAlreadyExistsException("User with username: " + dto.getUsername() + " already exists.");
         }
 
-        // Validate unique email
         if (userRepository.existsByEmail(dto.getEmail())) {
             throw new ResourceAlreadyExistsException("User with email: " + dto.getEmail() + " already exists.");
         }
 
-        // Validate unique license number for doctors
         if ("doctor".equalsIgnoreCase(dto.getUserType()) && doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
             throw new ResourceAlreadyExistsException("User with License Number: " + dto.getLicenseNumber() + " already exists.");
         }
 
-        // Validate department existence
+        String password = dto.getPassword();
+        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        if (!password.matches(passwordPattern)) {
+            throw new IllegalArgumentException("Password must contain at least one uppercase letter, one lowercase letter, one digit and one special character");
+        }
+
+        String phoneNumber = dto.getPhoneNumber();
+        if (phoneNumber == null || !phoneNumber.matches("\\d{10,12}")) {
+            throw new IllegalArgumentException("Phone number must be between 10 and 12 digits.");
+        }
+
         List<HospitalDepartment> departments = hospitalDepartmentRepository.findAll();
         if (departments.isEmpty()) {
             throw new ResourceNotFoundException("No Departments present in table");
@@ -107,13 +108,7 @@ public class UserService {
         // Map DTO to User entity
         User userToSave = UserMapper.toEntity(dto, salt, hashedPassword);
 
-        // Save user only after all validations
         User savedUser = userRepository.save(userToSave);
-
-
-//        activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
-        // Create and save notification
-//        notificationService.createRegistrationNotification(savedUser);
 
         Admin savedAdmin = null;
         Patient savedPatient = null;
@@ -125,7 +120,7 @@ public class UserService {
             admin.setUser(savedUser);
             admin.setProfileDetails("Default admin profile");
             savedAdmin = adminRepository.save(admin);
-            // Create and save notification
+
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
             notificationDTO= notificationService.createRegistrationNotification(savedUser);
 
@@ -139,8 +134,7 @@ public class UserService {
             patient.setFeedback("None");
             patient.setMedicalHistorySummary("None");
             savedPatient = patientRepository.save(patient);
-            // Create and save notification
-//            Notification notification = new Notification();
+
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
             notificationDTO=notificationService.createRegistrationNotification(savedUser);
         } else if ("doctor".equalsIgnoreCase(dto.getUserType())) {
@@ -149,9 +143,8 @@ public class UserService {
             doctor.setSpecialization(dto.getSpecialization());
             doctor.setLicenseNumber(dto.getLicenseNumber());
             doctor.setDepartment(matchedDepartment);
-            // Create and save notification
-//            Notification notification = new Notification();
             savedDoctor = doctorRepository.save(doctor);
+
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
             notificationDTO=notificationService.createRegistrationNotification(savedUser);
 
@@ -161,8 +154,7 @@ public class UserService {
             labTech.setProfileDetails("Default labTech profile");
             labTech.setDepartment(matchedDepartment);
             savedLabTech = labTechRepository.save(labTech);
-            // Create and save notification
-//            Notification notification = new Notification();
+
             activityLogService.logUserCreation(savedUser, request.getRemoteAddr());
             notificationDTO= notificationService.createRegistrationNotification(savedUser);
         }
@@ -170,10 +162,11 @@ public class UserService {
         return UserMapper.toDto(savedUser, savedDoctor, savedAdmin, savedLabTech, savedPatient,notificationDTO);
     }
 
-    public UserResponseDTO updateUser(int id, UserRegistrationDTO dto) {
+    public UserResponseDTO updateUser(int id, UserUpdateDTO dto) {
         User existingUser = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
         NotificationDTO notificationDTO=null;
+
         // Check for unique username and email (excluding current user)
         if (!existingUser.getUsername().equals(dto.getUsername()) &&
                 userRepository.existsByUsername(dto.getUsername())) {
@@ -185,9 +178,13 @@ public class UserService {
             throw new ResourceAlreadyExistsException("Email already taken: " + dto.getEmail());
         }
 
+        String phoneNumber = dto.getPhoneNumber();
+        if (phoneNumber == null || !phoneNumber.matches("\\d{10,12}")) {
+            throw new IllegalArgumentException("Phone number must be between 10 and 12 digits.");
+        }
+
         String normalizedType = dto.getUserType().toLowerCase().replaceAll("\\s+", "");
 
-        // Validate department if needed
         HospitalDepartment matchedDepartment = null;
         if ("doctor".equalsIgnoreCase(dto.getUserType()) || normalizedType.contains("labtech")) {
             matchedDepartment = hospitalDepartmentRepository.findAll().stream()
@@ -205,15 +202,15 @@ public class UserService {
         existingUser.setUserType(dto.getUserType());
 
         // Update password if provided
-        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
-            String salt = Utils.generateSalt();
-            String hashedPassword = Utils.generateHash(salt + dto.getPassword());
-            existingUser.setPasswordSalt(salt);
-            existingUser.setPasswordHash(hashedPassword);
-        }
+//        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+//            String salt = Utils.generateSalt();
+//            String hashedPassword = Utils.generateHash(salt + dto.getPassword());
+//            existingUser.setPasswordSalt(salt);
+//            existingUser.setPasswordHash(hashedPassword);
+//        }
 
         User savedUser = userRepository.save(existingUser);
-        notificationDTO=notificationService.createUpdateNotification(savedUser);
+        notificationService.createUpdateNotification(savedUser);
 
         // Update role-specific entity
         Doctor doctor = null;
@@ -620,9 +617,53 @@ public class UserService {
         return isValid;
     }
 
+    public UserResponseDTO changePassword(ChangePasswordDTO dto) {
+        User user=userRepository.findByEmail(dto.getEmail())
+                .orElseThrow(()->new ResourceNotFoundException("User with email: "+dto.getEmail()+" not found."));
 
+        String password = dto.getNewPassword();
+        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        if (!password.matches(passwordPattern)) {
+            throw new IllegalArgumentException("Password must contain at least one uppercase letter, one lowercase letter, one digit and one special character");
+        }
 
+        String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
 
+        Doctor doctor=null;
+        Patient patient=null;
+        Admin admin=null;
+        LabTechnician labTechnician=null;
 
+        switch (userType) {
+            case "doctor":
+                doctor=doctorRepository.findById(user.getUserId())
+                        .orElseThrow(()->new ResourceNotFoundException("Doctor not found."));
+                break;
+            case "admin":
+                admin=adminRepository.findById(user.getUserId())
+                        .orElseThrow(()->new ResourceNotFoundException("Admin not found."));
+                break;
+            case "labtechnician":
+            case "labtech":
+                labTechnician=labTechRepository.findById(user.getUserId())
+                        .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found."));
+                break;
+            case "patient":
+                patient=patientRepository.findById(user.getUserId())
+                        .orElseThrow(()->new ResourceNotFoundException("Patient not found."));
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown user type: " + userType);
+        }
+
+        String salt =Utils.generateSalt();
+        String newPassword= salt+dto.getNewPassword();
+        String hash = Utils.generateHash(newPassword);
+
+        user.setPasswordSalt(salt);
+        user.setPasswordHash(hash);
+        User savedUser=userRepository.save(user);
+        return UserMapper.toDto(savedUser,doctor,admin,labTechnician,patient);
+    }
 
 }

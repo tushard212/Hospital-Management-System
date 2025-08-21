@@ -5,13 +5,9 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.math.BigDecimal;
-// User Registration DTO
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -29,6 +25,7 @@ public class UserRegistrationDTO {
     @NotBlank(message = "Email is required")
     @Email(message = "Invalid email format")
     private String email;
+    @NotBlank(message = "Phone Number is required")
     private String phoneNumber; // Optional
 // Fields specific to Patient registration (can be null for
 //    Doctor/LabTech)

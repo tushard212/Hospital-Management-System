@@ -1,12 +1,14 @@
 package system.hospital.controllers;
 
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
 import system.hospital.entities.User;
@@ -16,6 +18,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
+@SecurityRequirement(name = "basicAuth")
 public class UserController {
 
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);
@@ -24,7 +27,8 @@ public class UserController {
     private UserService userService;
 
     // Register User
-    @PostMapping("/add")
+    @PostMapping("/register")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PATIENT', 'LABTECH')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> registerUser(@Valid @RequestBody UserRegistrationDTO userDTO) {
         UserResponseDTO savedUser = userService.registerUser(userDTO);
 
@@ -38,7 +42,7 @@ public class UserController {
     }
 
     @PutMapping("/{userId}/update")
-    public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(@PathVariable int userId,@Valid @RequestBody UserRegistrationDTO userDTO) {
+    public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(@PathVariable int userId,@Valid @RequestBody UserUpdateDTO userDTO) {
         UserResponseDTO savedUser = userService.updateUser(userId,userDTO);
 
         ApiResponse<UserResponseDTO> response = new ApiResponse<>(
@@ -75,6 +79,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}/delete")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable int userId) {
         userService.deleteUserById(userId);
         return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully", null));

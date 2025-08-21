@@ -1,68 +1,92 @@
-package system.hospital.config;//package system.hospital.config;//package system.hospital.config;
-////
-////import org.springframework.context.annotation.Bean;
-////import org.springframework.context.annotation.Configuration;
-////import org.springframework.security.config.Customizer;
-////import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-////import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-////import org.springframework.security.web.SecurityFilterChain;
-////
-////@Configuration
-////@EnableWebSecurity
-////public class SecurityConfig {
-////    @Bean
-////    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-////
-////
-////
-////        httpSecurity
-////                .authorizeHttpRequests(authorize->authorize.anyRequest().authenticated())
-////                .oauth2Login(Customizer.withDefaults()); //here it'll throw error as google is not the only oAuth client
-////
-////
-////
-////
-////
-////
-////        return httpSecurity.build();
-////    }
-////}
+//package system.hospital.config;//package system.hospital.config;//package system.hospital.config;
+
+//
+//import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.context.annotation.Bean;
+//import org.springframework.context.annotation.Configuration;
+//import org.springframework.security.authentication.AuthenticationManager;
+//import org.springframework.security.authentication.AuthenticationProvider;
+//import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+//import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+//import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+//import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+//import org.springframework.security.web.SecurityFilterChain;
+//
+//import static org.springframework.security.config.Customizer.withDefaults;
+//@Configuration
+//@EnableWebSecurity
+//public class SecurityConfig {
+//
+//    @Autowired
+//    private CustomAuthenticationProvider customAuthenticationProvider;
+//
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+//        http
+//                .csrf(AbstractHttpConfigurer::disable)
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/api/auth/login").permitAll()
+//                        .anyRequest().authenticated()
+//                )
+//                .httpBasic(withDefaults())
+//
+//        return http.build();
+//    }
+//
+//    @Bean
+//    public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
+//        return http.getSharedObject(AuthenticationManagerBuilder.class)
+//                .authenticationProvider((AuthenticationProvider) customAuthenticationProvider)
+//                .build();
+//    }
+//}
+
+package system.hospital.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 
-import static org.springframework.security.config.Customizer.withDefaults;
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
-
     @Autowired
     private CustomAuthenticationProvider customAuthenticationProvider;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html","/api/auth/login").permitAll()
-                        .anyRequest().authenticated()
-                )
-                .httpBasic(withDefaults())
-//                .formLogin(withDefaults())
-//                .logout(logout->logout
-//                        .logoutUrl("/logout")
-//                        .invalidateHttpSession(true)
-//                        .deleteCookies("JSESSIONID")
-//                        .permitAll()
-                ;
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(
+                            "/v3/api-docs/**",
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/swagger-resources/**",
+                            "/webjars/**",
+                            "/api/auth/login"
+                    ).permitAll()
+                    .requestMatchers("/api/users/register","/api/auth/login","/api/users/*/update","/api/users/*","/api/auth/change-password","/api/reports/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
+                    .requestMatchers("/api/auth/*/approve","/api/users/*/delete","/api/users","/api/users/patients","/api/users/labtech","/api/users/doctors","/api/users/admins","/api/users/by-username","/api/users/by-email","/api/appointments/*","/api/appointments","/api/test-types/*/delete","/api/test-requests/*/delete","/api/reports/*/delete","/api/prescriptions/*/delete","/api/records/*/delete","/api/test-requests/*/assign").hasRole("ADMIN")
+                    .requestMatchers("/api/test-types/*/update","/api/test-types/add","/api/test-types","/api/test-types/*").hasAnyRole("ADMIN","LABTECH")
+                    .requestMatchers("/api/test-requests/*/update","/api/test-requests/add","/api/test-requests","/api/test-requests/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/reports/*/update","/api/reports/add","/api/reports").hasAnyRole("ADMIN","LABTECH")
+                    .requestMatchers("/api/records/*/update","/api/records/add","/api/records","/api/records/*").hasAnyRole("ADMIN","LABTECH")
+                    .requestMatchers("/api/prescriptions/*/update","/api/prescriptions/add","/api/prescriptions","/api/prescriptions/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/departments/*/update","/api/departments/add","/api/departments","/api/departments/*","/api/departments/*/delete").hasRole("ADMIN")
+                    .requestMatchers("/api/appointments/*/update","/api/appointments/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/appointments/add","/api/appointments/patient/*").hasAnyRole("ADMIN","PATIENT")
+                    .anyRequest().authenticated()
+            )
+            .httpBasic(Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable());
 
         return http.build();
     }
@@ -70,7 +94,8 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
         return http.getSharedObject(AuthenticationManagerBuilder.class)
-                .authenticationProvider((AuthenticationProvider) customAuthenticationProvider)
+                .authenticationProvider(customAuthenticationProvider)
                 .build();
     }
 }
+

@@ -53,4 +53,16 @@ public class AppointmentController {
         AllAppointmentResponseDTO dto = appointmentService.getAppointmentById(appointmentId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Appointment retrieved successfully", dto));
     }
+
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentByDoctorId(@PathVariable int doctorId) {
+        List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentByDoctorId(doctorId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Appointments retrieved successfully", dto));
+    }
+
+    @GetMapping("/patient/{patientId}")
+    public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentByPatientId(@PathVariable int patientId) {
+        List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentByPatientId(patientId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Appointments retrieved successfully", dto));
+    }
 }

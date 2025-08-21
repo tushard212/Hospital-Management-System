@@ -5,10 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import system.hospital.dto.ApiResponse;
-import system.hospital.dto.LoginRequestDTO;
-import system.hospital.dto.LoginResponseDTO;
-import system.hospital.dto.UserResponseDTO;
+import system.hospital.dto.*;
 import system.hospital.services.UserService;
 
 @RestController
@@ -37,5 +34,11 @@ public class AuthController {
     public ResponseEntity<ApiResponse<UserResponseDTO>> approve(@PathVariable int userId) {
         UserResponseDTO user = userService.approveRequest(userId);
         return ResponseEntity.ok(new ApiResponse<>(200, "User approved successfully", user));
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse<UserResponseDTO>> changePassword(@RequestBody ChangePasswordDTO changePasswordDTO) {
+        UserResponseDTO user = userService.changePassword(changePasswordDTO);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Password changed successfully", user));
     }
 }
