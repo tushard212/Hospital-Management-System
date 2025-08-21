@@ -116,5 +116,16 @@ public class NotificationService {
         Notification saved = notificationRepository.save(notification);
         return NotificationMapper.toDTO(saved);
     }
+    public void createAppointmentUpdateNotification(User recipient, String message) {
+        Notification notification = new Notification();
+        notification.setRecipientUser(recipient);
+        notification.setMessage(message);
+        notification.setNotificationType("APPOINTMENT_UPDATE");
+        notification.setSentTimestamp(LocalDateTime.now());
+        //notification.setRead(false); // default to unread
+        notification.setDeliveryMethod("SMS");
+
+        notificationRepository.save(notification);
+    }
 
 }

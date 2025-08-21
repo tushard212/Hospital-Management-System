@@ -13,7 +13,7 @@ import system.hospital.repositories.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
+//done
 @Service
 public class DiagnosticReportService {
     @Autowired
@@ -92,12 +92,32 @@ public class DiagnosticReportService {
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
-        String ipAddress = "192.168.1.100";
+
         List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
         for (Prescription prescription : prescriptions) {
             PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
             dtoList.add(prescriptionResponseDTO);
         }
+        // Notification messages
+        String patientMessage = "Your diagnostic report for test request ID " + testRequest.getRequestId() + " is now available.";
+        String doctorMessage = "Diagnostic report for your patient (ID " + patient.getPatientId() + ") and test request ID " + testRequest.getRequestId() + " has been completed.";
+        String labTechMessage = "You have successfully completed the diagnostic report for test request ID " + testRequest.getRequestId() + ".";
+
+
+        String ipAddress = "192.168.1.100"; // You can dynamically fetch this if needed
+
+// Log activity for Lab Technician
+        activityLogService.logAppointmentUpdate(labTechUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), "ReportCompleted", ipAddress);
+
+// Log activity for Doctor
+        activityLogService.logAppointmentAccess(doctorUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+// Log activity for Patient
+        activityLogService.logAppointmentAccess(patientUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+// Send notifications
+        notificationService.createAppointmentUpdateNotification2(patientUser, patientMessage);
+        notificationService.createAppointmentUpdateNotification2(doctorUser, doctorMessage);
+        notificationService.createAppointmentUpdateNotification2(labTechUser, labTechMessage);
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
         MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
@@ -153,12 +173,26 @@ public class DiagnosticReportService {
         testRequest.setStatus("Completed");
         testRequestRepository.save(testRequest);
 
+        // Notification Messages
+        String patientMessage = "Your diagnostic report for test request ID " + testRequest.getRequestId() + " has been updated.";
+        String doctorMessage = "Diagnostic report for your patient (ID " + patient.getPatientId() + ") and test request ID " + testRequest.getRequestId() + " has been updated.";
+        String labTechMessage = "You have successfully updated the diagnostic report for test request ID " + testRequest.getRequestId() + ".";
+
+// Send Notifications
+        notificationService.createAppointmentUpdateNotification2(patientUser, patientMessage);
+        notificationService.createAppointmentUpdateNotification2(doctorUser, doctorMessage);
+        notificationService.createAppointmentUpdateNotification2(labTechUser, labTechMessage);
+
         User admin = new User();
         admin.setUserId(3);
         admin.setUsername("admin");
         admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
+        // Activity Logging
+        activityLogService.logAppointmentUpdate(labTechUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), "ReportUpdated", ipAddress);
+        activityLogService.logAppointmentAccess(doctorUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+        activityLogService.logAppointmentAccess(patientUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
         MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
@@ -168,7 +202,7 @@ public class DiagnosticReportService {
     }
 
     public List<DiagnosticReportResponseDTO> getAllDiagnosticReports() {
-        return diagnosticReportRepository.findAll().stream()
+        List<DiagnosticReportResponseDTO> result = diagnosticReportRepository.findAll().stream()
                 .map(diagnosticReport -> {
                     TestRequest testRequest = testRequestRepository.findById(diagnosticReport.getTestRequest().getRequestId())
                             .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + diagnosticReport.getTestRequest().getRequestId() + " does not exist."));
@@ -186,30 +220,30 @@ public class DiagnosticReportService {
                     User labTechUser = userRepository.findById(diagnosticReport.getLabTechnician().getLabTechId())
                             .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + diagnosticReport.getLabTechnician().getLabTechId() + " not found."));
 
-                    List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
-                    for (Prescription prescription : prescriptions) {
-                        PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
-                        dtoList.add(prescriptionResponseDTO);
-                    }
+                    List<PrescriptionResponseDTO> dtoList = prescriptions.stream()
+                            .map(PrescriptionMapper::toDto)
+                            .collect(Collectors.toList());
 
                     PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
                     DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
                     MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
                     TestRequestResponseDTO responseDTO = TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
                     LabTechDetailsDTO labTechDetailsDTO = LabTechMapper.toLabTechDetailsDTO(labTechUser);
+
                     return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
                 })
                 .collect(Collectors.toList());
 
-        // Assume admin and IP
-//        User admin = new User();
-//        admin.setUserId(3);
-//        admin.setUsername("admin");
-//        admin.setUserType("ADMIN");
-//
-//        String ipAddress = "192.168.1.100";
-//
-//        activityLogService.logAllPrescriptionsAccess(admin, result.size(), ipAddress);
+        // Log access by admin
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+        activityLogService.logAllDiagnosticReportsAccess(admin, result.size(), ipAddress);
+
+        return result;
     }
 
     public DiagnosticReportResponseDTO getDiagnosticReportById(int id) {
@@ -236,6 +270,15 @@ public class DiagnosticReportService {
             PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
             dtoList.add(prescriptionResponseDTO);
         }
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+
 
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
@@ -244,7 +287,7 @@ public class DiagnosticReportService {
         LabTechDetailsDTO labTechDetailsDTO = LabTechMapper.toLabTechDetailsDTO(labTechUser);
         return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
 
-        // Assume admin and IP
+
 //        User admin = new User();
 //        admin.setUserId(3);
 //        admin.setUsername("admin");
@@ -253,24 +296,26 @@ public class DiagnosticReportService {
 //        String ipAddress = "192.168.1.100";
 //
 //        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
-
-//        return PrescriptionMapper.toDto(prescription);
+//
+////        return PrescriptionMapper.toDto(prescription);
     }
 
     public void deleteDiagnosticReport(int id) {
         DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Report not found with ID: " + id));
 
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logPrescriptionDeletion(admin, diagnosticReport.getReportId(), ipAddress);
+
         diagnosticReportRepository.delete(diagnosticReport);
 
-        // Assume admin and IP
-//        User admin = new User();
-//        admin.setUserId(3);
-//        admin.setUsername("admin");
-//        admin.setUserType("ADMIN");
-//
-//        String ipAddress = "192.168.1.100";
-//
-//        activityLogService.logPrescriptionDeletion(admin, prescription.getPrescriptionId(), ipAddress);
+
+
     }
 }

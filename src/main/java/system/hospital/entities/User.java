@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor
@@ -47,5 +48,7 @@ public class User {
     private Boolean isActive = true;
     @Column(name = "user_type", nullable = false, length = 20)
     private String userType; // 'Admin', 'Doctor', 'LabTech','Patient'
+
+
 }
 
