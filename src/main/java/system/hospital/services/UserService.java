@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+
 import system.hospital.dto.NotificationDTO;
 import system.hospital.dto.UserRegistrationDTO;
 import system.hospital.dto.UserResponseDTO;
@@ -17,9 +17,7 @@ import system.hospital.mappers.UserMapper;
 import system.hospital.repositories.*;
 import system.hospital.utility.Utils;
 
-import javax.print.Doc;
-import java.io.IOException;
-import java.time.LocalDateTime;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -205,15 +203,15 @@ public class UserService {
         existingUser.setUserType(dto.getUserType());
 
         // Update password if provided
-        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
-            String salt = Utils.generateSalt();
-            String hashedPassword = Utils.generateHash(salt + dto.getPassword());
-            existingUser.setPasswordSalt(salt);
-            existingUser.setPasswordHash(hashedPassword);
-        }
+//        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+//            String salt = Utils.generateSalt();
+//            String hashedPassword = Utils.generateHash(salt + dto.getPassword());
+//            existingUser.setPasswordSalt(salt);
+//            existingUser.setPasswordHash(hashedPassword);
+//        }
 
         User savedUser = userRepository.save(existingUser);
-        notificationDTO=notificationService.createUpdateNotification(savedUser);
+        notificationService.createUpdateNotification(savedUser);
 
         // Update role-specific entity
         Doctor doctor = null;

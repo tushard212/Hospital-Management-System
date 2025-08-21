@@ -1,5 +1,5 @@
 package system.hospital.services;
-
+//done
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import system.hospital.dto.*;
@@ -114,7 +114,7 @@ public class AppointmentService {
                 message = "Your appointment status has been updated.";
         }
 
-        notificationService.createAppointmentUpdateNotification2(patientUser, message);
+        notificationService.createAppointmentUpdateNotification(patientUser, message);
 
         User doctorUser = userRepository.findById(updatedAppointment.getDoctor().getDoctorId()).orElse(null);
 

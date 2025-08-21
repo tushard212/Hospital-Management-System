@@ -1,6 +1,7 @@
 package system.hospital.controllers;
 
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,6 +103,19 @@ public class UserController {
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllAdmins() {
         List<UserResponseDTO> doctors = userService.getAllAdmins();
         return ResponseEntity.ok(new ApiResponse<>(200, "All Admins retrieved successfully", doctors));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logoutUser(HttpServletRequest request) {
+        request.getSession().invalidate();
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                200,
+                "User logged out successfully",
+                null
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
 

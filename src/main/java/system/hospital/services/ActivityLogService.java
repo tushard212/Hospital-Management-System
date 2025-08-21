@@ -386,5 +386,71 @@ public class ActivityLogService {
         activityLogRepository.save(log);
     }
 
+    public void logAllDiagnosticReportsAccess(User user, int reportCount, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Accessed all diagnostic reports");
+        log.setDetails("Total reports accessed: " + reportCount);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+    public void logTestRequestCreation(User user, int requestId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Created Test Request");
+        log.setDetails("Test Request ID: " + requestId + ", Doctor ID: " + doctorId + ", Patient ID: " + patientId);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+
+
+    public void logTestRequestUpdate(User user, int requestId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Updated Test Request");
+        log.setDetails("Test Request ID: " + requestId + ", Doctor ID: " + doctorId + ", Patient ID: " + patientId);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+
+    public void logLabTechAssignment(User adminUser, int requestId, int labTechId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(adminUser);
+        log.setActionType("Assigned Lab Technician");
+        log.setDetails("Lab Technician ID: " + labTechId + " assigned to Test Request ID: " + requestId);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+    public void logAllTestRequestsAccess(User user, int count, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Accessed all test requests");
+        log.setDetails("Total test requests accessed: " + count);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+    public void logTestRequestAccess(User user, int requestId, int doctorId, int patientId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Accessed Test Request");
+        log.setDetails("Test Request ID: " + requestId + ", Doctor ID: " + doctorId + ", Patient ID: " + patientId);
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
+    public void logTestRequestDeletion(User user, int requestId, String ipAddress) {
+        ActivityLog log = new ActivityLog();
+        log.setUser(user);
+        log.setActionType("Deleted Test Request");
+        log.setDetails("Test Request ID: " + requestId + " was deleted.");
+        log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
+        activityLogRepository.save(log);
+    }
 
 }
