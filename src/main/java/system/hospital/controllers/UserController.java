@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
-import system.hospital.entities.User;
 import system.hospital.services.UserService;
 
 import java.util.List;
@@ -29,7 +28,8 @@ public class UserController {
     // Register User
     @PostMapping("/register")
     @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PATIENT', 'LABTECH')")
-    public ResponseEntity<ApiResponse<UserResponseDTO>> registerUser(@Valid @RequestBody UserRegistrationDTO userDTO) {
+    public ResponseEntity<ApiResponse<UserResponseDTO>>
+    registerUser(@RequestBody UserRegistrationDTO userDTO) {
         UserResponseDTO savedUser = userService.registerUser(userDTO);
 
         ApiResponse<UserResponseDTO> response = new ApiResponse<>(

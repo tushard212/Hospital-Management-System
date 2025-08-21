@@ -1,5 +1,5 @@
 package system.hospital.services;
-
+//pending
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,18 +59,23 @@ public class UserService {
 
 
     // Register a new user
-    public UserResponseDTO registerUser(UserRegistrationDTO dto) throws IllegalArgumentException {
+    public UserResponseDTO registerUser(UserRegistrationDTO dto)
+            throws IllegalArgumentException {
         NotificationDTO notificationDTO=null;
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new ResourceAlreadyExistsException("User with username: " + dto.getUsername() + " already exists.");
+            throw new ResourceAlreadyExistsException("User with username: "
+                    + dto.getUsername() + " already exists.");
         }
 
         if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new ResourceAlreadyExistsException("User with email: " + dto.getEmail() + " already exists.");
+            throw new ResourceAlreadyExistsException("User with email: "
+                    + dto.getEmail() + " already exists.");
         }
 
-        if ("doctor".equalsIgnoreCase(dto.getUserType()) && doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
-            throw new ResourceAlreadyExistsException("User with License Number: " + dto.getLicenseNumber() + " already exists.");
+        if ("doctor".equalsIgnoreCase(dto.getUserType()) &&
+                doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
+            throw new ResourceAlreadyExistsException("User with License Number: "
+                    + dto.getLicenseNumber() + " already exists.");
         }
 
         String password = dto.getPassword();

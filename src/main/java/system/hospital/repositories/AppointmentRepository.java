@@ -10,10 +10,11 @@ import java.util.List;
 public interface AppointmentRepository extends
         JpaRepository<Appointment, Integer> {
     List<Appointment> findByPatient_PatientId(Long patientId);
-    boolean existsByPatient_PatientIdAndAppointmentDateTime(int patientId, LocalDateTime appointmentDateTime);
+    boolean existsByPatient_PatientIdAndAppointmentDateTime(int patientId, LocalDateTime
+            appointmentDateTime);
     List<Appointment> findAllByDoctor_DoctorId(int doctorId);
     List<Appointment> findAllByPatient_PatientId(int patientId);
     List<Appointment>
     findByDoctor_DoctorIdAndAppointmentDateTimeBetween(Long doctorId,
-                                                       LocalDateTime start, LocalDateTime end);
+                                       LocalDateTime start, LocalDateTime end);
 }
