@@ -64,9 +64,9 @@ public class DepartmentService {
         return new DepartmentCreateResponseDTO(department.getDepartmentName(), department.getDescription(), department.getServicesOffered());
     }
 
-    public DepartmentCreateResponseDTO updateDepartment(int id, DepartmentDTO dto) throws IllegalArgumentException {
-        HospitalDepartment existingDepartment = hospitalDepartmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + id));
+    public DepartmentCreateResponseDTO updateDepartment(int departmentId, DepartmentDTO dto) throws IllegalArgumentException {
+        HospitalDepartment existingDepartment = hospitalDepartmentRepository.findById(departmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + departmentId));
 
         if (!existingDepartment.getDepartmentName().equals(dto.getDepartmentName()) &&
                 hospitalDepartmentRepository.existsByDepartmentName(dto.getDepartmentName())) {
@@ -90,21 +90,21 @@ public class DepartmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Admin user not found with ID: " + dto.getAdminId()));
 
         String ipAddress = request.getRemoteAddr(); // Inject HttpServletRequest
-        activityLogService.logDepartmentUpdate(adminUser, id, oldName, dto.getDepartmentName(), ipAddress);
+        activityLogService.logDepartmentUpdate(adminUser, departmentId, oldName, dto.getDepartmentName(), ipAddress);
 
         return new DepartmentCreateResponseDTO(department.getDepartmentName(), department.getDescription(), department.getServicesOffered());
     }
 
-    public DepartmentResponseDTO getDepartmentById(int id) {
-        HospitalDepartment department = hospitalDepartmentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Department not found with ID: " + id));
+    public DepartmentResponseDTO getDepartmentById(int departmentId) {
+        HospitalDepartment department = hospitalDepartmentRepository.findById(departmentId)
+                .orElseThrow(() -> new NoSuchElementException("Department not found with ID: " + departmentId));
         ;
 
-        int countDoctors = doctorRepository.countByDepartment_DepartmentId(id);
-        int countLabTech = labTechnicianRepository.countByDepartment_DepartmentId(id);
+        int countDoctors = doctorRepository.countByDepartment_DepartmentId(departmentId);
+        int countLabTech = labTechnicianRepository.countByDepartment_DepartmentId(departmentId);
       //  User currentUser = getCurrentUser(); // Implement this based on your auth system
         String ipAddress = request.getRemoteAddr(); // Inject HttpServletRequest
-        activityLogService.logDepartmentAccess( id, ipAddress);
+        activityLogService.logDepartmentAccess( departmentId, ipAddress);
 
 
         return DepartmentMapper.toDto(department, countDoctors, countLabTech);

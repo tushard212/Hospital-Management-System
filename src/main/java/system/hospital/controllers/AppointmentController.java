@@ -1,5 +1,7 @@
 package system.hospital.controllers;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -10,13 +12,19 @@ import system.hospital.services.AppointmentService;
 
 import java.util.List;
 
+@Tag(name = "Appointment", description = "Operations related to patient appointment, approval,update")
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentController {
     @Autowired
     private AppointmentService appointmentService;
 
-    @PostMapping("/add")
+    @Operation(
+            summary = "Book an appointment",
+            description = "Allows ADMIN and PATIENT roles to book an appointment.",
+            tags = { "Appointment" }
+    )
+    @PostMapping("/book")
     public ResponseEntity<ApiResponse<AppointmentResponseDTO>> bookAppointment(@Valid @RequestBody AppointmentRequestDTO appointmentDTO) {
         AppointmentResponseDTO savedAppointment = appointmentService.bookAppointment(appointmentDTO);
 
@@ -29,6 +37,11 @@ public class AppointmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(
+            summary = "Update(Approve,Cancel,Reschedule) an appointment",
+            description = "Allows ADMIN and DOCTOR roles to update an appointment.",
+            tags = { "Appointment" }
+    )
     @PutMapping("/{appointmentId}/update")
     public ResponseEntity<ApiResponse<AllAppointmentResponseDTO>> updateAppointment(@PathVariable int appointmentId,@Valid @RequestBody AppointmentUpdateRequestDTO appointmentDTO) {
         AllAppointmentResponseDTO savedAppointment = appointmentService.updateAppointment(appointmentId,appointmentDTO);
@@ -42,24 +55,44 @@ public class AppointmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @Operation(
+            summary = "View all appointments",
+            description = "Allows ADMIN to view all appointments.",
+            tags = { "Appointment" }
+    )
     @GetMapping
     public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAllAppointments() {
         List<AllAppointmentResponseDTO> dtoList = appointmentService.getAllAppointments();
         return ResponseEntity.ok(new ApiResponse<>(200, "Appointments retrieved successfully", dtoList));
     }
 
+    @Operation(
+            summary = "View an appointment",
+            description = "Allows ADMIN to view an appointment.",
+            tags = { "Appointment" }
+    )
     @GetMapping("/{appointmentId}")
     public ResponseEntity<ApiResponse<AllAppointmentResponseDTO>> getAppointmentById(@PathVariable int appointmentId) {
         AllAppointmentResponseDTO dto = appointmentService.getAppointmentById(appointmentId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Appointment retrieved successfully", dto));
     }
 
+    @Operation(
+            summary = "View appointments for doctor",
+            description = "Allows ADMIN and DOCTOR to view their appointments.",
+            tags = { "Appointment" }
+    )
     @GetMapping("/doctor/{doctorId}")
     public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentByDoctorId(@PathVariable int doctorId) {
         List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentByDoctorId(doctorId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Appointments retrieved successfully", dto));
     }
 
+    @Operation(
+            summary = "View appointments for patient",
+            description = "Allows ADMIN and PATIENT to view their appointments.",
+            tags = { "Appointment" }
+    )
     @GetMapping("/patient/{patientId}")
     public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentByPatientId(@PathVariable int patientId) {
         List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentByPatientId(patientId);

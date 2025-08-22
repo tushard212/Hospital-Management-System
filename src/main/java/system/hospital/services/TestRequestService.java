@@ -85,9 +85,9 @@ public class TestRequestService {
         return TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
     }
 
-    public TestRequestResponseDTO updateTestRequest(int id, TestRequestDTO dto) {
-        TestRequest testRequest = testRequestRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + id + " does not exist."));
+    public TestRequestResponseDTO updateTestRequest(int requestId, TestRequestDTO dto) {
+        TestRequest testRequest = testRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + requestId + " does not exist."));
         MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(dto.getRecordId())
                 .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + dto.getRecordId() + " not found."));
         Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
@@ -129,9 +129,9 @@ public class TestRequestService {
         return TestRequestMapper.toDto(updatedTestRequest, medicalRecordResponseDTO, dtoList);
     }
 
-    public UserResponseDTO assignLabTech(int id) {
-        TestRequest testRequest = testRequestRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + id + " not found."));
+    public UserResponseDTO assignLabTech(int requestId) {
+        TestRequest testRequest = testRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + requestId + " not found."));
         if (testRequest.getStatus().equalsIgnoreCase("assigned") || testRequest.getStatus().equalsIgnoreCase("completed")) {
             throw new AccessDeniedException("Lab Technician is already assigned or test request is completed.");
         }
@@ -202,9 +202,9 @@ public class TestRequestService {
         return result;
     }
 
-    public TestRequestResponseDTO getTestRequestById(int id) {
-        TestRequest testRequest = testRequestRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + id + " not found."));
+    public TestRequestResponseDTO getTestRequestById(int requestId) {
+        TestRequest testRequest = testRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + requestId + " not found."));
         MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(testRequest.getMedicalRecordEntry().getRecordEntryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + testRequest.getMedicalRecordEntry().getRecordEntryId() + " not found."));
         Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
@@ -276,9 +276,9 @@ public class TestRequestService {
         return requestResponseDTOS;
     }
 
-    public void deleteTestRequest(int id) {
-        TestRequest testRequest = testRequestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Test Request not found with ID: " + id));
+    public void deleteTestRequest(int requestId) {
+        TestRequest testRequest = testRequestRepository.findById(requestId)
+                .orElseThrow(() -> new RuntimeException("Test Request not found with ID: " + requestId));
 
         testRequestRepository.delete(testRequest);
 
@@ -289,6 +289,6 @@ public class TestRequestService {
         admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
-        activityLogService.logTestRequestDeletion(admin, id, ipAddress);
+        activityLogService.logTestRequestDeletion(admin, requestId, ipAddress);
     }
 }

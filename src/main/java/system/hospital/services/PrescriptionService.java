@@ -130,9 +130,9 @@ public class PrescriptionService {
     }
 
 
-    public PrescriptionResponseDTO getPrescriptionById(int id) {
-        Prescription prescription = prescriptionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + id + " not found."));
+    public PrescriptionResponseDTO getPrescriptionById(int prescriptionId) {
+        Prescription prescription = prescriptionRepository.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription with ID: " + prescriptionId + " not found."));
 
         // Assume admin and IP
         User admin = new User();
@@ -142,14 +142,14 @@ public class PrescriptionService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+        activityLogService.logPrescriptionAccess(admin, prescriptionId, ipAddress);
 
         return PrescriptionMapper.toDto(prescription);
     }
 
-    public void deletePrescription(int id) {
-        Prescription prescription = prescriptionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + id));
+    public void deletePrescription(int prescriptionId) {
+        Prescription prescription = prescriptionRepository.findById(prescriptionId)
+                .orElseThrow(() -> new RuntimeException("Prescription not found with ID: " + prescriptionId));
 
         prescriptionRepository.delete(prescription);
 

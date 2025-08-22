@@ -433,8 +433,8 @@ public class UserService {
 
         String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
 
-        if(userType.equalsIgnoreCase("patient")){
-            throw new AccessDeniedException("Patient cannot approve a Request.");
+        if(userType.equalsIgnoreCase("patient") || userType.equalsIgnoreCase("admin")){
+            throw new AccessDeniedException("Patients and Admins are already Approved.");
         }
 
         Doctor doctor = null;
@@ -609,6 +609,19 @@ public class UserService {
         }
 
         User user = optionalUser.get();
+        if(user.getUserType().equalsIgnoreCase("doctor")){
+            Doctor doctor=doctorRepository.findById(user.getUserId())
+                    .orElseThrow(()->new ResourceNotFoundException("User not found."));
+            if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+                throw new AccessDeniedException("Cannot login, your profile is not approved yet.");
+            }
+        }else if(user.getUserType().equalsIgnoreCase("labtech")){
+            LabTechnician labTechnician=labTechRepository.findById(user.getUserId())
+                    .orElseThrow(()->new ResourceNotFoundException("User not found."));
+            if(!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")){
+                throw new AccessDeniedException("Cannot login, your profile is not approved yet.");
+            }
+        }
 
         if (!user.getIsActive()) {
             return false;

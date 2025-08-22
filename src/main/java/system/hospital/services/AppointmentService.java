@@ -185,9 +185,9 @@ public class AppointmentService {
         }).collect(Collectors.toList());
     }
 
-    public AllAppointmentResponseDTO getAppointmentById(int id) {
-        Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Appointment with ID: " + id + " not found."));
+    public AllAppointmentResponseDTO getAppointmentById(int appointmentId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment with ID: " + appointmentId + " not found."));
 
         User patientUser = userRepository.findById(appointment.getPatient().getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + appointment.getPatient().getPatientId() + " does not exist."));

@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 @Service
 public class TestTypeService {
 
-
     @Autowired
     private ActivityLogService activityLogService;
 
@@ -40,9 +39,9 @@ public class TestTypeService {
         return TestTypeMapper.toDto(saved);
     }
 
-    public TestTypeResponseDTO getTestTypeById(int id) {
-        TestType testType = testTypeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + id));
+    public TestTypeResponseDTO getTestTypeById(int testTypeId) {
+        TestType testType = testTypeRepository.findById(testTypeId)
+                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + testTypeId));
 
         User admin = new User();
         admin.setUserId(3); // example ID
@@ -51,7 +50,7 @@ public class TestTypeService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logTestTypeAccess(admin, id, ipAddress);
+        activityLogService.logTestTypeAccess(admin, testTypeId, ipAddress);
 
         return TestTypeMapper.toDto(testType);
     }
@@ -76,9 +75,9 @@ public class TestTypeService {
 
     }
 
-    public TestTypeResponseDTO updateTestType(int id, TestTypeRequestDTO dto) {
-        TestType existing = testTypeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + id));
+    public TestTypeResponseDTO updateTestType(int testTypeId, TestTypeRequestDTO dto) {
+        TestType existing = testTypeRepository.findById(testTypeId)
+                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + testTypeId));
 
         existing.setTestName(dto.getTestName());
         existing.setDescription(dto.getDescription());
@@ -93,15 +92,15 @@ public class TestTypeService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logTestTypeUpdate(admin, id, ipAddress);
+        activityLogService.logTestTypeUpdate(admin, testTypeId, ipAddress);
 
 
         return TestTypeMapper.toDto(updated);
     }
 
-    public void deleteTestType(int id) {
-        TestType testType = testTypeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + id));
+    public void deleteTestType(int testTypeId) {
+        TestType testType = testTypeRepository.findById(testTypeId)
+                .orElseThrow(() -> new RuntimeException("Test type not found with ID: " + testTypeId));
         User admin = new User();
         admin.setUserId(3); // example ID
         admin.setUsername("admin");
@@ -109,7 +108,7 @@ public class TestTypeService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logTestTypeDeletion(admin, testType.getTestName(), id, ipAddress);
+        activityLogService.logTestTypeDeletion(admin, testType.getTestName(), testTypeId, ipAddress);
 
         testTypeRepository.delete(testType);
     }

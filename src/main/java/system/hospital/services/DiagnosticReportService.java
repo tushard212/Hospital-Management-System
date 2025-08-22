@@ -127,8 +127,8 @@ public class DiagnosticReportService {
         return DiagnosticReportMapper.toDto(savedReport, labTechDetailsDTO, responseDTO);
     }
 
-    public DiagnosticReportResponseDTO updateDiagnosticReport(int id, DiagnosticReportDTO dto) {
-        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(id)
+    public DiagnosticReportResponseDTO updateDiagnosticReport(int reportId, DiagnosticReportDTO dto) {
+        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(reportId)
                 .orElseThrow(() -> new ResourceNotFoundException("Diagnostic Report not found."));
         TestRequest testRequest = testRequestRepository.findById(dto.getRequestId())
                 .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + dto.getRequestId() + " does not exist."));
@@ -332,8 +332,8 @@ public class DiagnosticReportService {
         return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
     }
 
-    public DiagnosticReportResponseDTO getDiagnosticReportById(int id) {
-        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(id)
+    public DiagnosticReportResponseDTO getDiagnosticReportById(int reportId) {
+        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(reportId)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
         TestRequest testRequest = testRequestRepository.findById(diagnosticReport.getTestRequest().getRequestId())
                 .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + diagnosticReport.getTestRequest().getRequestId() + " does not exist."));
@@ -363,7 +363,7 @@ public class DiagnosticReportService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+        activityLogService.logPrescriptionAccess(admin, reportId, ipAddress);
 
 
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
@@ -374,9 +374,9 @@ public class DiagnosticReportService {
         return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
     }
 
-    public void deleteDiagnosticReport(int id) {
-        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Report not found with ID: " + id));
+    public void deleteDiagnosticReport(int reportId) {
+        DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(reportId)
+                .orElseThrow(() -> new RuntimeException("Report not found with ID: " + reportId));
 
         User admin = new User();
         admin.setUserId(3);

@@ -75,10 +75,12 @@ public class SecurityConfig {
                             "/swagger-ui.html",
                             "/swagger-resources/**",
                             "/webjars/**",
-                            "/api/auth/login"
+                            "/api/auth/login",
+                            "/api/users/register",
+                            "/api/auth/change-password"
                     ).permitAll()
-                    .requestMatchers("/api/users/register","/api/auth/login","/api/users/*/update","/api/users/*","/api/auth/change-password","/api/reports/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
-                    .requestMatchers("/api/auth/*/approve","/api/users/*/delete","/api/users","/api/users/patients","/api/users/labtech","/api/users/doctors","/api/users/admins","/api/users/by-username","/api/users/by-email","/api/test-requests","/api/prescriptions","/api/reports","/api/records","/api/appointments/*","/api/appointments","/api/test-types/*/delete","/api/test-requests/*/delete","/api/reports/*/delete","/api/prescriptions/*/delete","/api/records/*/delete","/api/test-requests/*/assign").hasRole("ADMIN")
+                    .requestMatchers("/api/auth/login","/api/users/*/update","/api/users/*","/api/reports/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
+                    .requestMatchers("/api/auth/*/approve","/api/users/*/delete","/api/users","/api/users/patients","/api/users/labtech","/api/users/doctors","/api/users/admins","/api/users/by-username","/api/users/by-email","/api/appointments/*","/api/test-requests","/api/prescriptions","/api/reports","/api/records","/api/appointments","/api/test-types/*/delete","/api/test-requests/*/delete","/api/reports/*/delete","/api/prescriptions/*/delete","/api/records/*/delete","/api/test-requests/*/assign").hasRole("ADMIN")
                     .requestMatchers("/api/test-types/*/update","/api/test-types/add","/api/test-types","/api/test-types/*").hasAnyRole("ADMIN","LABTECH")
                     .requestMatchers("/api/test-requests/*/update","/api/test-requests/add","/api/test-requests/*","/api/test-requests/doctor/*").hasAnyRole("ADMIN","DOCTOR")
                     .requestMatchers("/api/reports/*/update","/api/reports/add","/api/reports/labtech/*","/api/reports/view/*").hasAnyRole("ADMIN","LABTECH")

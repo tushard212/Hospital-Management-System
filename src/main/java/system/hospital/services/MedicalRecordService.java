@@ -64,9 +64,9 @@ public class MedicalRecordService {
         return MedicalRecordMapper.toDto(saved, doctorDetailsDTO, patientDetailsDTO);
     }
 
-    public MedicalRecordResponseDTO updateMedicalRecord(int id, MedicalRecordUpdateDTO dto) {
-        MedicalRecordEntry medicalRecordEntry = medicalRecordEntryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Medical Record not found with ID: " + id));
+    public MedicalRecordResponseDTO updateMedicalRecord(int recordId, MedicalRecordUpdateDTO dto) {
+        MedicalRecordEntry medicalRecordEntry = medicalRecordEntryRepository.findById(recordId)
+                .orElseThrow(() -> new RuntimeException("Medical Record not found with ID: " + recordId));
         Doctor doctor = doctorRepository.findById(dto.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + dto.getDoctorId() + " not found."));
         Patient patient = patientRepository.findById(medicalRecordEntry.getPatient().getPatientId())
@@ -134,9 +134,9 @@ public class MedicalRecordService {
         return medicalRecordResponseDTOS;
     }
 
-    public MedicalRecordResponseDTO getMedicalRecord(int id) {
-        MedicalRecordEntry medicalRecordEntry = medicalRecordEntryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + id + " not found."));
+    public MedicalRecordResponseDTO getMedicalRecord(int recordId) {
+        MedicalRecordEntry medicalRecordEntry = medicalRecordEntryRepository.findById(recordId)
+                .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + recordId + " not found."));
         Doctor doctor = doctorRepository.findById(medicalRecordEntry.getDoctor().getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + medicalRecordEntry.getDoctor().getDoctorId() + " not found."));
         Patient patient = patientRepository.findById(medicalRecordEntry.getPatient().getPatientId())
@@ -161,9 +161,9 @@ public class MedicalRecordService {
         return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
     }
 
-    public void deleteMedicalRecord(int id) {
-        MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Medical Record not found with ID: " + id));
+    public void deleteMedicalRecord(int recordId) {
+        MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(recordId)
+                .orElseThrow(() -> new ResourceNotFoundException("Medical Record not found with ID: " + recordId));
 
         medicalRecordEntryRepository.delete(recordEntry);
 
@@ -177,7 +177,7 @@ public class MedicalRecordService {
 
         activityLogService.logMedicalRecordDeletion(
                 admin,
-                id,
+                recordId,
                 recordEntry.getDoctor().getDoctorId(),
                 recordEntry.getPatient().getPatientId(),
                 ipAddress

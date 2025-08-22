@@ -27,7 +27,6 @@ public class UserController {
     private UserService userService;
 
     @PostMapping("/register")
-    @PreAuthorize("hasAnyRole('ADMIN','DOCTOR', 'PATIENT', 'LABTECH')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> registerUser(@Valid @RequestBody UserRegistrationDTO userDTO) {
         UserResponseDTO savedUser = userService.registerUser(userDTO);
 
