@@ -1,5 +1,5 @@
 package system.hospital.services;
-
+//pending
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,22 +59,30 @@ public class UserService {
 
 
     // Register a new user
-    public UserResponseDTO registerUser(UserRegistrationDTO dto) throws IllegalArgumentException {
+    public UserResponseDTO registerUser(UserRegistrationDTO dto)
+            throws IllegalArgumentException {
         NotificationDTO notificationDTO=null;
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new ResourceAlreadyExistsException("User with username: " + dto.getUsername() + " already exists.");
+            throw new ResourceAlreadyExistsException("User with username: "
+                    + dto.getUsername() + " already exists.");
         }
 
         if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new ResourceAlreadyExistsException("User with email: " + dto.getEmail() + " already exists.");
+            throw new ResourceAlreadyExistsException("User with email: "
+                    + dto.getEmail() + " already exists.");
         }
 
-        if ("doctor".equalsIgnoreCase(dto.getUserType()) && doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
-            throw new ResourceAlreadyExistsException("User with License Number: " + dto.getLicenseNumber() + " already exists.");
+        if ("doctor".equalsIgnoreCase(dto.getUserType()) &&
+                doctorRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
+            throw new ResourceAlreadyExistsException("User with License Number: "
+                    + dto.getLicenseNumber() + " already exists.");
         }
 
         String password = dto.getPassword();
-        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+//        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        String passwordPattern =
+                "^(?=\\S{8,16}$)(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).*$";
+
         if (!password.matches(passwordPattern)) {
             throw new IllegalArgumentException("Password must contain at least one uppercase letter, one lowercase letter, one digit and one special character");
         }

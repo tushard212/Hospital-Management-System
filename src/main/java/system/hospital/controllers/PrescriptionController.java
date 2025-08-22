@@ -60,4 +60,10 @@ public class PrescriptionController {
         prescriptionService.deletePrescription(prescriptionId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Prescription deleted successfully",null));
     }
+
+    @GetMapping("/patient/{patientId}")
+    public ResponseEntity<ApiResponse<List<PrescriptionResponseDTO>>> getAllPrescriptionsByPatientId(@PathVariable int patientId) {
+        List<PrescriptionResponseDTO> dtoList = prescriptionService.getAllPrescriptionsByPatientId(patientId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Prescriptions for patient retrieved successfully", dtoList));
+    }
 }

@@ -12,6 +12,7 @@ import system.hospital.repositories.*;
 import javax.print.Doc;
 import java.util.List;
 import java.util.stream.Collectors;
+
 //done
 @Service
 public class MedicalRecordService {
@@ -41,7 +42,7 @@ public class MedicalRecordService {
         User patientUser = userRepository.findById(dto.getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " not found."));
 
-        if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+        if (!doctor.getApprovalStatus().equalsIgnoreCase("approved")) {
             throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
         }
 
@@ -75,7 +76,7 @@ public class MedicalRecordService {
         User patientUser = userRepository.findById(medicalRecordEntry.getPatient().getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + medicalRecordEntry.getPatient().getPatientId() + " not found."));
 
-        if(!doctor.getApprovalStatus().equalsIgnoreCase("approved")){
+        if (!doctor.getApprovalStatus().equalsIgnoreCase("approved")) {
             throw new AccessDeniedException("Doctor is not yet approved. Action cannot be performed.");
         }
 
@@ -109,7 +110,9 @@ public class MedicalRecordService {
 
         String ipAddress = "192.168.1.100";
 
-        return medicalRecordEntryRepository.findAll().stream()
+        List<MedicalRecordEntry> medicalRecordEntries = medicalRecordEntryRepository.findAll();
+        List<MedicalRecordResponseDTO> medicalRecordResponseDTOS = medicalRecordEntries
+                .stream()
                 .map(medicalRecordEntry -> {
                     Doctor doctor = doctorRepository.findById(medicalRecordEntry.getDoctor().getDoctorId())
                             .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + medicalRecordEntry.getDoctor().getDoctorId() + " not found."));
@@ -122,11 +125,13 @@ public class MedicalRecordService {
 
                     PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
                     DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
-                    activityLogService.logMedicalRecordAccess(admin, medicalRecordEntry.getRecordEntryId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
 
                     return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
+
                 })
                 .collect(Collectors.toList());
+        activityLogService.logMedicalRecordAccess(admin, medicalRecordEntries.size(), ipAddress);
+        return medicalRecordResponseDTOS;
     }
 
     public MedicalRecordResponseDTO getMedicalRecord(int id) {
@@ -150,7 +155,7 @@ public class MedicalRecordService {
 
         String ipAddress = "192.168.1.100";
 
-        activityLogService.logMedicalRecordAccess(admin, id, doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+        activityLogService.logMedicalRecordAccess(admin, 1, ipAddress);
 
 
         return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
@@ -177,5 +182,40 @@ public class MedicalRecordService {
                 recordEntry.getPatient().getPatientId(),
                 ipAddress
         );
+    }
+
+    public List<MedicalRecordResponseDTO> getAllMedicalRecordsByDoctorId(int doctorId) {
+        Doctor doctor1 = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + doctorId + " not found."));
+        User user = userRepository.findById(doctorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + doctorId + " not found."));
+        List<MedicalRecordEntry> medicalRecordEntries = medicalRecordEntryRepository.findAllByDoctor_DoctorId(doctorId);
+        if (medicalRecordEntries.isEmpty()) {
+            throw new ResourceNotFoundException("no medical records present ");
+        }
+
+        List<MedicalRecordResponseDTO> medicalRecordResponseDTOS = medicalRecordEntries.stream()
+                .map(medicalRecordEntry -> {
+                    Doctor doctor = doctorRepository.findById(medicalRecordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + medicalRecordEntry.getDoctor().getDoctorId() + " not found."));
+                    Patient patient = patientRepository.findById(medicalRecordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + medicalRecordEntry.getPatient().getPatientId() + " not found."));
+                    User doctorUSer = userRepository.findById(medicalRecordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + medicalRecordEntry.getDoctor().getDoctorId() + " not found."));
+                    User patientUser = userRepository.findById(medicalRecordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + medicalRecordEntry.getPatient().getPatientId() + " not found."));
+
+                    PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+                    DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUSer, doctor);
+//                    activityLogService.logMedicalRecordAccess(admin, medicalRecordEntry.getRecordEntryId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+
+                    return MedicalRecordMapper.toDto(medicalRecordEntry, doctorDetailsDTO, patientDetailsDTO);
+                })
+                .collect(Collectors.toList());
+        String ipAddress = "192.168.1.100";
+        activityLogService.logMedicalRecordAccess(user, medicalRecordEntries.size(), ipAddress);
+
+
+        return medicalRecordResponseDTOS;
     }
 }
