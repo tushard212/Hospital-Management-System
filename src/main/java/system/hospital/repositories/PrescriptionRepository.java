@@ -12,4 +12,5 @@ import java.util.Optional;
 @Repository
 public interface PrescriptionRepository extends JpaRepository<Prescription, Integer> {
     List<Prescription> findByMedicalRecordEntry(MedicalRecordEntry entry);
+    List<Prescription>findAllByPatient_PatientId(int patientId);
 }

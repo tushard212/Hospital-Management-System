@@ -322,13 +322,13 @@ public class ActivityLogService {
         activityLogRepository.save(log);
     }
 
-    public void logMedicalRecordAccess(User user, int recordEntryId, int doctorId, int patientId, String ipAddress) {
+    public void logMedicalRecordAccess(User user, int recordCount,  String ipAddress) {
         ActivityLog log = new ActivityLog();
         log.setUser(user);
-        log.setActionType("MedicalRecordAccess");
-        log.setActionTimestamp(LocalDateTime.now());
-        log.setDetails("Accessed medical record ID " + recordEntryId + " for patient ID " + patientId + " by doctor ID " + doctorId + ".");
+        log.setActionType("Accessed all medical reports");
+        log.setDetails("Total records accessed: " + recordCount);
         log.setIpAddress(ipAddress);
+        log.setActionTimestamp(LocalDateTime.now());
 
         activityLogRepository.save(log);
     }

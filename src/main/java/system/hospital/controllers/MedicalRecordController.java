@@ -60,4 +60,10 @@ public class MedicalRecordController {
         medicalRecordService.deleteMedicalRecord(recordId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Medical Record deleted successfully",null));
     }
+
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<ApiResponse<List<MedicalRecordResponseDTO>>> getAllMedicalRecordsByDoctorId(@PathVariable int doctorId ) {
+        List<MedicalRecordResponseDTO> dtoList = medicalRecordService.getAllMedicalRecordsByDoctorId(doctorId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Medical Records retrieved successfully", dtoList));
+    }
 }

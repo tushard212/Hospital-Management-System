@@ -163,4 +163,22 @@ public class PrescriptionService {
 
         activityLogService.logPrescriptionDeletion(admin, prescription.getPrescriptionId(), ipAddress);
     }
+
+    public List<PrescriptionResponseDTO> getAllPrescriptionsByPatientId(int prescriptionId) {
+        List<PrescriptionResponseDTO> result = prescriptionRepository.findAllByPatient_PatientId(prescriptionId).stream()
+                .map(PrescriptionMapper::toDto)
+                .collect(Collectors.toList());
+
+        // Assume admin and IP
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logAllPrescriptionsAccess(admin, result.size(), ipAddress);
+
+        return result;
+    }
 }
