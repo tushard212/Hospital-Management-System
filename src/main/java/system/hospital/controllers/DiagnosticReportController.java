@@ -48,6 +48,18 @@ public class DiagnosticReportController {
         return ResponseEntity.ok(new ApiResponse<>(200, "Reports retrieved successfully", dtoList));
     }
 
+    @GetMapping("/labtech/{labTechId}")
+    public ResponseEntity<ApiResponse<List<DiagnosticReportResponseDTO>>> getAllReportsByLabTechId(@PathVariable int labTechId) {
+        List<DiagnosticReportResponseDTO> dtoList = diagnosticReportService.getAllDiagnosticReportsByLabTechId(labTechId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Reports for lab technician retrieved successfully", dtoList));
+    }
+
+    @GetMapping("/view/{patientId}")
+    public ResponseEntity<ApiResponse<DiagnosticReportResponseDTO>> getReportByPatientId(@PathVariable int patientId) {
+        DiagnosticReportResponseDTO dtoList = diagnosticReportService.getDiagnosticReportByPatientId(patientId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Report for patient retrieved successfully", dtoList));
+    }
+
     @GetMapping("/{reportId}")
     public ResponseEntity<ApiResponse<DiagnosticReportResponseDTO>> getReportById(@PathVariable int reportId) {
         DiagnosticReportResponseDTO dto = diagnosticReportService.getDiagnosticReportById(reportId);

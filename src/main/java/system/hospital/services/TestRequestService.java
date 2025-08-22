@@ -70,8 +70,8 @@ public class TestRequestService {
         admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
-        List<PrescriptionResponseDTO> dtoList=new ArrayList<>();
-        for(Prescription prescription:prescriptions){
+        List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
+        for (Prescription prescription : prescriptions) {
             PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
             dtoList.add(prescriptionResponseDTO);
         }
@@ -102,8 +102,8 @@ public class TestRequestService {
                 .orElseThrow(() -> new ResourceNotFoundException("Test Type with ID: " + dto.getTestTypeId() + " not found."));
         List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
 
-        List<PrescriptionResponseDTO> dtoList=new ArrayList<>();
-        for(Prescription prescription:prescriptions){
+        List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
+        for (Prescription prescription : prescriptions) {
             PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
             dtoList.add(prescriptionResponseDTO);
         }
@@ -130,23 +130,23 @@ public class TestRequestService {
     }
 
     public UserResponseDTO assignLabTech(int id) {
-        TestRequest testRequest=testRequestRepository.findById(id)
-                .orElseThrow(()->new ResourceNotFoundException("Test Request with ID: "+id+" not found."));
-        if(testRequest.getStatus().equalsIgnoreCase("assigned") || testRequest.getStatus().equalsIgnoreCase("completed")){
+        TestRequest testRequest = testRequestRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + id + " not found."));
+        if (testRequest.getStatus().equalsIgnoreCase("assigned") || testRequest.getStatus().equalsIgnoreCase("completed")) {
             throw new AccessDeniedException("Lab Technician is already assigned or test request is completed.");
         }
-        List<LabTechnician> labTechnicians=labTechnicianRepository.findAllByApprovalStatusIgnoreCase("approved");
-        List<Integer> list=new ArrayList<>();
-        for(LabTechnician labTechnician:labTechnicians){
+        List<LabTechnician> labTechnicians = labTechnicianRepository.findAllByApprovalStatusIgnoreCase("approved");
+        List<Integer> list = new ArrayList<>();
+        for (LabTechnician labTechnician : labTechnicians) {
             list.add(labTechnician.getLabTechId());
         }
 
         Random random = new Random();
         int randomLabTechId = list.get(random.nextInt(list.size()));
-        LabTechnician labTechnician=labTechnicianRepository.findById(randomLabTechId)
-                .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found."));
-        User user=userRepository.findById(randomLabTechId)
-                .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found"));
+        LabTechnician labTechnician = labTechnicianRepository.findById(randomLabTechId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab Tech not found."));
+        User user = userRepository.findById(randomLabTechId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab Tech not found"));
 
         testRequest.setStatus("Assigned");
         testRequestRepository.save(testRequest);
@@ -160,7 +160,7 @@ public class TestRequestService {
         String ipAddress = "192.168.1.100";
 
         activityLogService.logLabTechAssignment(admin, testRequest.getRequestId(), labTechnician.getLabTechId(), ipAddress);
-        return UserMapper.toDto(user,null,null,labTechnician,null);
+        return UserMapper.toDto(user, null, null, labTechnician, null);
     }
 
     public List<TestRequestResponseDTO> getAllTestRequests() {
@@ -217,37 +217,63 @@ public class TestRequestService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
         List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
 
-        List<PrescriptionResponseDTO> dtoList=new ArrayList<>();
-        for(Prescription prescription:prescriptions){
+        List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
+        for (Prescription prescription : prescriptions) {
             PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
             dtoList.add(prescriptionResponseDTO);
         }
-        // Logging access
-        User admin = new User();
-        admin.setUserId(3);
-        admin.setUsername("admin");
-        admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
-        activityLogService.logTestRequestAccess(admin, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
+        activityLogService.logTestRequestAccess(doctorUser, testRequest.getRequestId(), doctor.getDoctorId(), patient.getPatientId(), ipAddress);
 
 
         PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
         DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
         MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
         return TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
+    }
 
-        // Assume admin and IP
-//        User admin = new User();
-//        admin.setUserId(3);
-//        admin.setUsername("admin");
-//        admin.setUserType("ADMIN");
-//
-//        String ipAddress = "192.168.1.100";
-//
-//        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
+    public List<TestRequestResponseDTO> getAllTestRequestsByDoctorId(int doctorId) {
+        List<TestRequest> requestList = testRequestRepository.findAllByDoctor_DoctorId(doctorId);
+        if (requestList.isEmpty()) {
+            throw new ResourceNotFoundException("No Requests exist for Doctor with ID: " + doctorId);
+        }
 
-//        return PrescriptionMapper.toDto(prescription);
+        List<TestRequestResponseDTO> requestResponseDTOS = requestList.stream()
+                .map(testRequest -> {
+                    MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(testRequest.getMedicalRecordEntry().getRecordEntryId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + testRequest.getMedicalRecordEntry().getRecordEntryId() + " not found."));
+                    Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+                    Patient patient = patientRepository.findById(recordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
+                    User doctorUser = userRepository.findById(recordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+                    User patientUser = userRepository.findById(recordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
+                    List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
+
+                    List<PrescriptionResponseDTO> dtoList = prescriptions.stream()
+                            .map(PrescriptionMapper::toDto)
+                            .collect(Collectors.toList());
+
+                    PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+                    DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
+                    MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
+
+                    return TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
+                })
+                .collect(Collectors.toList());
+
+        User admin = new User();
+        admin.setUserId(3);
+        admin.setUsername("admin");
+        admin.setUserType("ADMIN");
+
+        String ipAddress = "192.168.1.100";
+        activityLogService.logAllTestRequestsAccess(admin, requestList.size(), ipAddress);
+
+        return requestResponseDTOS;
     }
 
     public void deleteTestRequest(int id) {

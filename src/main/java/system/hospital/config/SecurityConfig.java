@@ -61,6 +61,10 @@ public class SecurityConfig {
     @Autowired
     private CustomAuthenticationProvider customAuthenticationProvider;
 
+    @Autowired
+    private CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
+
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -74,18 +78,31 @@ public class SecurityConfig {
                             "/api/auth/login"
                     ).permitAll()
                     .requestMatchers("/api/users/register","/api/auth/login","/api/users/*/update","/api/users/*","/api/auth/change-password","/api/reports/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
-                    .requestMatchers("/api/auth/*/approve","/api/users/*/delete","/api/users","/api/users/patients","/api/users/labtech","/api/users/doctors","/api/users/admins","/api/users/by-username","/api/users/by-email","/api/appointments/*","/api/appointments","/api/test-types/*/delete","/api/test-requests/*/delete","/api/reports/*/delete","/api/prescriptions/*/delete","/api/records/*/delete","/api/test-requests/*/assign").hasRole("ADMIN")
+                    .requestMatchers("/api/auth/*/approve","/api/users/*/delete","/api/users","/api/users/patients","/api/users/labtech","/api/users/doctors","/api/users/admins","/api/users/by-username","/api/users/by-email","/api/test-requests","/api/prescriptions","/api/reports","/api/records","/api/appointments/*","/api/appointments","/api/test-types/*/delete","/api/test-requests/*/delete","/api/reports/*/delete","/api/prescriptions/*/delete","/api/records/*/delete","/api/test-requests/*/assign").hasRole("ADMIN")
                     .requestMatchers("/api/test-types/*/update","/api/test-types/add","/api/test-types","/api/test-types/*").hasAnyRole("ADMIN","LABTECH")
-                    .requestMatchers("/api/test-requests/*/update","/api/test-requests/add","/api/test-requests","/api/test-requests/*").hasAnyRole("ADMIN","DOCTOR")
-                    .requestMatchers("/api/reports/*/update","/api/reports/add","/api/reports").hasAnyRole("ADMIN","LABTECH")
-                    .requestMatchers("/api/records/*/update","/api/records/add","/api/records","/api/records/*").hasAnyRole("ADMIN","LABTECH")
-                    .requestMatchers("/api/prescriptions/*/update","/api/prescriptions/add","/api/prescriptions","/api/prescriptions/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/test-requests/*/update","/api/test-requests/add","/api/test-requests/*","/api/test-requests/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/reports/*/update","/api/reports/add","/api/reports/labtech/*","/api/reports/view/*").hasAnyRole("ADMIN","LABTECH")
+                    .requestMatchers("/api/records/*/update","/api/records/add","/api/records/*","/api/records/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+                    .requestMatchers("/api/prescriptions/*/update","/api/prescriptions/add","/api/prescriptions/*").hasAnyRole("ADMIN","DOCTOR")
                     .requestMatchers("/api/departments/*/update","/api/departments/add","/api/departments","/api/departments/*","/api/departments/*/delete").hasRole("ADMIN")
                     .requestMatchers("/api/appointments/*/update","/api/appointments/doctor/*").hasAnyRole("ADMIN","DOCTOR")
-                    .requestMatchers("/api/appointments/add","/api/appointments/patient/*").hasAnyRole("ADMIN","PATIENT")
+                    .requestMatchers("/api/appointments/add","/api/appointments/patient/*","/api/prescriptions/patient/*").hasAnyRole("ADMIN","PATIENT")
                     .anyRequest().authenticated()
             )
-            .httpBasic(Customizer.withDefaults())
+            .httpBasic(httpBasic->httpBasic.authenticationEntryPoint(customAuthenticationEntryPoint))
+//            .httpBasic(Customizer.withDefaults())
+//                / Specific access for other roles
+//                        .requestMatchers("/api/test-requests/*/update", "/api/test-requests/add", "/api/test-requests/*", "/api/test-requests/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+//                .requestMatchers("/api/records/*/update", "/api/records/add", "/api/records/*", "/api/records/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+//                .requestMatchers("/api/prescriptions/*/update", "/api/prescriptions/add", "/api/prescriptions/*").hasAnyRole("ADMIN","DOCTOR")
+//                .requestMatchers("/api/appointments/*/update", "/api/appointments/doctor/*").hasAnyRole("ADMIN","DOCTOR")
+//                .requestMatchers("/api/test-types/*/update", "/api/test-types/add", "/api/test-types", "/api/test-types/*").hasAnyRole("ADMIN","LABTECH")
+//                .requestMatchers("/api/reports/*/update", "/api/reports/add", "/api/reports/labtech/*").hasAnyRole("ADMIN","LABTECH")
+//                .requestMatchers("/api/appointments/add","/api/reports/view/*", "/api/appointments/patient/*", "/api/prescriptions/patient/*").hasAnyRole("ADMIN","PATIENT")
+//
+//                // Shared access
+//                .requestMatchers("/api/users/register", "/api/auth/login", "/api/users/*/update", "/api/users/*", "/api/auth/change-password", "/api/reports/*").hasAnyRole("ADMIN","DOCTOR", "PATIENT", "LABTECH")
+                // All other requests require authentication
             .csrf(csrf -> csrf.disable());
 
         return http.build();

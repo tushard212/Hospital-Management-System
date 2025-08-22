@@ -622,7 +622,9 @@ public class UserService {
                 .orElseThrow(()->new ResourceNotFoundException("User with email: "+dto.getEmail()+" not found."));
 
         String password = dto.getNewPassword();
-        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+        String passwordPattern =
+                "^(?=\\S{8,16}$)(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).*$";
+//        String passwordPattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
         if (!password.matches(passwordPattern)) {
             throw new IllegalArgumentException("Password must contain at least one uppercase letter, one lowercase letter, one digit and one special character");
         }

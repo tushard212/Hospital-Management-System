@@ -26,9 +26,8 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    // Register User
     @PostMapping("/register")
-    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PATIENT', 'LABTECH')")
+    @PreAuthorize("hasAnyRole('ADMIN','DOCTOR', 'PATIENT', 'LABTECH')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> registerUser(@Valid @RequestBody UserRegistrationDTO userDTO) {
         UserResponseDTO savedUser = userService.registerUser(userDTO);
 
@@ -42,6 +41,7 @@ public class UserController {
     }
 
     @PutMapping("/{userId}/update")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PATIENT', 'LABTECH')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> updateUser(@PathVariable int userId,@Valid @RequestBody UserUpdateDTO userDTO) {
         UserResponseDTO savedUser = userService.updateUser(userId,userDTO);
 
@@ -55,24 +55,28 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> getUser(@PathVariable int userId) {
         UserResponseDTO user = userService.getUserById(userId);
         return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
     }
 
     @GetMapping("/by-username")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> getUserByUsername(@RequestParam String username) {
         UserResponseDTO user = userService.getUserByUsername(username);
         return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
     }
 
     @GetMapping("/by-email")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<UserResponseDTO>> getUserByEmail(@RequestParam String email) {
         UserResponseDTO user = userService.getUserByEmail(email);
         return ResponseEntity.ok(new ApiResponse<>(200, "User retrieved successfully", user));
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllUsers() {
         List<UserResponseDTO> users = userService.getAllUsers();
         return ResponseEntity.ok(new ApiResponse<>(200, "All users retrieved successfully", users));
@@ -86,24 +90,28 @@ public class UserController {
     }
 
     @GetMapping("/doctors")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllDoctors() {
         List<UserResponseDTO> doctors = userService.getAllDoctors();
         return ResponseEntity.ok(new ApiResponse<>(200, "All Doctors retrieved successfully", doctors));
     }
 
     @GetMapping("/patients")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllPatients() {
         List<UserResponseDTO> doctors = userService.getAllPatients();
         return ResponseEntity.ok(new ApiResponse<>(200, "All Patients retrieved successfully", doctors));
     }
 
     @GetMapping("/labtech")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllLabTech() {
         List<UserResponseDTO> doctors = userService.getAllLabTech();
         return ResponseEntity.ok(new ApiResponse<>(200, "All Lab Technicians retrieved successfully", doctors));
     }
 
     @GetMapping("/admins")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<UserResponseDTO>>> getAllAdmins() {
         List<UserResponseDTO> doctors = userService.getAllAdmins();
         return ResponseEntity.ok(new ApiResponse<>(200, "All Admins retrieved successfully", doctors));

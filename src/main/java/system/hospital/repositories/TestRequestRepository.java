@@ -5,7 +5,9 @@ import org.springframework.stereotype.Repository;
 import system.hospital.entities.TestRequest;
 import system.hospital.entities.TestType;
 
+import java.util.List;
+
 @Repository
 public interface TestRequestRepository extends JpaRepository<TestRequest, Integer> {
-// Custom queries specific to Patient if needed
+    List<TestRequest> findAllByDoctor_DoctorId(int doctorId);
 }

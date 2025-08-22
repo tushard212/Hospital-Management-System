@@ -31,9 +31,9 @@ public class TestRequestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PutMapping("/{testId}/update")
-    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> updateTestRequest(@PathVariable int testId,@Valid @RequestBody TestRequestDTO requestDTO) {
-        TestRequestResponseDTO savedTestRequests = testRequestService.updateTestRequest(testId,requestDTO);
+    @PutMapping("/{requestId}/update")
+    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> updateTestRequest(@PathVariable int requestId,@Valid @RequestBody TestRequestDTO requestDTO) {
+        TestRequestResponseDTO savedTestRequests = testRequestService.updateTestRequest(requestId,requestDTO);
 
         ApiResponse<TestRequestResponseDTO> response = new ApiResponse<>(
                 200,
@@ -63,15 +63,21 @@ public class TestRequestController {
         return ResponseEntity.ok(new ApiResponse<>(200, "Test Requests retrieved successfully", dtoList));
     }
 
-    @GetMapping("/{testId}")
-    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> getTestRequest(@PathVariable int testId) {
-        TestRequestResponseDTO dto = testRequestService.getTestRequestById(testId);
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<ApiResponse<List<TestRequestResponseDTO>>> getAllTestRequestsForDoctor(@PathVariable int doctorId) {
+        List<TestRequestResponseDTO> dtoList = testRequestService.getAllTestRequestsByDoctorId(doctorId);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Test Requests for doctor retrieved successfully", dtoList));
+    }
+
+    @GetMapping("/{requestId}")
+    public ResponseEntity<ApiResponse<TestRequestResponseDTO>> getTestRequest(@PathVariable int requestId) {
+        TestRequestResponseDTO dto = testRequestService.getTestRequestById(requestId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Test Request retrieved successfully", dto));
     }
 
-    @DeleteMapping("/{testId}/delete")
-    public ResponseEntity<ApiResponse<Void>> deleteTestRequest(@PathVariable int testId) {
-        testRequestService.deleteTestRequest(testId);
+    @DeleteMapping("/{requestId}/delete")
+    public ResponseEntity<ApiResponse<Void>> deleteTestRequest(@PathVariable int requestId) {
+        testRequestService.deleteTestRequest(requestId);
         return ResponseEntity.ok(new ApiResponse<>(200, "Test Request deleted successfully", null));
     }
 }

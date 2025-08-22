@@ -33,10 +33,9 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
         String hashedPassword = Utils.generateHash(saltedPassword);
 
         if (!hashedPassword.equals(user.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid password");
+            throw new BadCredentialsException("Invalid username and password");
         }
 
-        // Set authority based on userType
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getUserType().toUpperCase()));
 
         return new UsernamePasswordAuthenticationToken(username, rawPassword, authorities);

@@ -13,6 +13,7 @@ import system.hospital.repositories.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+
 //done
 @Service
 public class DiagnosticReportService {
@@ -50,7 +51,7 @@ public class DiagnosticReportService {
     private ActivityLogService activityLogService;
 
     public DiagnosticReportResponseDTO addDiagnosticReport(DiagnosticReportDTO dto) {
-        if(diagnosticReportRepository.existsByTestRequest_RequestId(dto.getRequestId())){
+        if (diagnosticReportRepository.existsByTestRequest_RequestId(dto.getRequestId())) {
             throw new ResourceAlreadyExistsException("Report already generated for this request.");
         }
         TestRequest testRequest = testRequestRepository.findById(dto.getRequestId())
@@ -78,8 +79,8 @@ public class DiagnosticReportService {
         User labTechUser = userRepository.findById(dto.getLabTechId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + dto.getLabTechId() + " not found."));
 
-        if(!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")){
-            throw new AccessDeniedException("Lab Technician with ID: "+labTechnician.getLabTechId()+" and Username: "+labTechUser.getUsername()+" is not approved yet.");
+        if (!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")) {
+            throw new AccessDeniedException("Lab Technician with ID: " + labTechnician.getLabTechId() + " and Username: " + labTechUser.getUsername() + " is not approved yet.");
         }
         DiagnosticReport diagnosticReport = DiagnosticReportMapper.toEntity(dto, labTechnician, testRequest);
 
@@ -154,8 +155,8 @@ public class DiagnosticReportService {
         User labTechUser = userRepository.findById(dto.getLabTechId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + dto.getLabTechId() + " not found."));
 
-        if(!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")){
-            throw new AccessDeniedException("Lab Technician with ID: "+labTechnician.getLabTechId()+" and Username: "+labTechUser.getUsername()+" is not approved yet.");
+        if (!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")) {
+            throw new AccessDeniedException("Lab Technician with ID: " + labTechnician.getLabTechId() + " and Username: " + labTechUser.getUsername() + " is not approved yet.");
         }
         List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
         for (Prescription prescription : prescriptions) {
@@ -246,6 +247,91 @@ public class DiagnosticReportService {
         return result;
     }
 
+    public List<DiagnosticReportResponseDTO> getAllDiagnosticReportsByLabTechId(int labTechId) {
+        LabTechnician labTechnician = labTechnicianRepository.findById(labTechId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + labTechId + " not found."));
+        List<DiagnosticReport> diagnosticReports = diagnosticReportRepository.findAllByLabTechnician_LabTechId(labTechId);
+        if (diagnosticReports.isEmpty()) {
+            throw new ResourceNotFoundException("No reports exist.");
+        }
+        User user=userRepository.findById(labTechId)
+                .orElseThrow(()->new ResourceNotFoundException("Lab Tech not found"));
+        List<DiagnosticReportResponseDTO> reportResponseDTOS=diagnosticReports.stream()
+                .map(diagnosticReport -> {
+                    TestRequest testRequest = testRequestRepository.findById(diagnosticReport.getTestRequest().getRequestId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + diagnosticReport.getTestRequest().getRequestId() + " does not exist."));
+                    MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(testRequest.getMedicalRecordEntry().getRecordEntryId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + testRequest.getMedicalRecordEntry().getRecordEntryId() + " not found."));
+                    Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+                    Patient patient = patientRepository.findById(recordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
+                    User doctorUser = userRepository.findById(recordEntry.getDoctor().getDoctorId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+                    User patientUser = userRepository.findById(recordEntry.getPatient().getPatientId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
+                    List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
+                    User labTechUser = userRepository.findById(diagnosticReport.getLabTechnician().getLabTechId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + diagnosticReport.getLabTechnician().getLabTechId() + " not found."));
+
+                    List<PrescriptionResponseDTO> dtoList = prescriptions.stream()
+                            .map(PrescriptionMapper::toDto)
+                            .collect(Collectors.toList());
+
+                    PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+                    DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
+                    MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
+                    TestRequestResponseDTO responseDTO = TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
+                    LabTechDetailsDTO labTechDetailsDTO = LabTechMapper.toLabTechDetailsDTO(labTechUser);
+
+                    return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
+                })
+                .collect(Collectors.toList());
+
+        String ipAddress = "192.168.1.100";
+        activityLogService.logAllDiagnosticReportsAccess(user, diagnosticReports.size(), ipAddress);
+
+        return reportResponseDTOS;
+    }
+
+    public DiagnosticReportResponseDTO getDiagnosticReportByPatientId(int patientId) {
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + patientId + " not found."));
+        DiagnosticReport diagnosticReport = diagnosticReportRepository.findByTestRequest_Patient_PatientId(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
+        TestRequest testRequest = testRequestRepository.findById(diagnosticReport.getTestRequest().getRequestId())
+                .orElseThrow(() -> new ResourceNotFoundException("Test Request with ID: " + diagnosticReport.getTestRequest().getRequestId() + " does not exist."));
+        MedicalRecordEntry recordEntry = medicalRecordEntryRepository.findById(testRequest.getMedicalRecordEntry().getRecordEntryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Medical Record with ID: " + testRequest.getMedicalRecordEntry().getRecordEntryId() + " not found."));
+        Doctor doctor = doctorRepository.findById(recordEntry.getDoctor().getDoctorId())
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+        User doctorUser = userRepository.findById(recordEntry.getDoctor().getDoctorId())
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
+        User patientUser = userRepository.findById(recordEntry.getPatient().getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
+        List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
+        User labTechUser = userRepository.findById(diagnosticReport.getLabTechnician().getLabTechId())
+                .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + diagnosticReport.getLabTechnician().getLabTechId() + " not found."));
+
+        List<PrescriptionResponseDTO> dtoList = new ArrayList<>();
+        for (Prescription prescription : prescriptions) {
+            PrescriptionResponseDTO prescriptionResponseDTO = PrescriptionMapper.toDto(prescription);
+            dtoList.add(prescriptionResponseDTO);
+        }
+
+        String ipAddress = "192.168.1.100";
+
+        activityLogService.logPrescriptionAccess(patientUser, patientId, ipAddress);
+
+
+        PatientDetailsDTO patientDetailsDTO = PatientMapper.toPatientDetailsDTO(patientUser, patient);
+        DoctorDetailsDTO doctorDetailsDTO = DoctorMapper.toDoctorDetailsDTO(doctorUser, doctor);
+        MedicalRecordResponseDTO medicalRecordResponseDTO = MedicalRecordMapper.toDto(recordEntry, doctorDetailsDTO, patientDetailsDTO);
+        TestRequestResponseDTO responseDTO = TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
+        LabTechDetailsDTO labTechDetailsDTO = LabTechMapper.toLabTechDetailsDTO(labTechUser);
+        return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
+    }
+
     public DiagnosticReportResponseDTO getDiagnosticReportById(int id) {
         DiagnosticReport diagnosticReport = diagnosticReportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found."));
@@ -286,18 +372,6 @@ public class DiagnosticReportService {
         TestRequestResponseDTO responseDTO = TestRequestMapper.toDto(testRequest, medicalRecordResponseDTO, dtoList);
         LabTechDetailsDTO labTechDetailsDTO = LabTechMapper.toLabTechDetailsDTO(labTechUser);
         return DiagnosticReportMapper.toDto(diagnosticReport, labTechDetailsDTO, responseDTO);
-
-
-//        User admin = new User();
-//        admin.setUserId(3);
-//        admin.setUsername("admin");
-//        admin.setUserType("ADMIN");
-//
-//        String ipAddress = "192.168.1.100";
-//
-//        activityLogService.logPrescriptionAccess(admin, id, ipAddress);
-//
-////        return PrescriptionMapper.toDto(prescription);
     }
 
     public void deleteDiagnosticReport(int id) {
@@ -314,7 +388,6 @@ public class DiagnosticReportService {
         activityLogService.logPrescriptionDeletion(admin, diagnosticReport.getReportId(), ipAddress);
 
         diagnosticReportRepository.delete(diagnosticReport);
-
 
 
     }
