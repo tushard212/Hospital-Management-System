@@ -1,11 +1,13 @@
 package system.hospital.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
 import system.hospital.services.AppointmentService;
@@ -15,6 +17,7 @@ import java.util.List;
 @Tag(name = "Appointment", description = "Operations related to patient appointment, approval,update")
 @RestController
 @RequestMapping("/api/appointments")
+@SecurityRequirement(name = "basicAuth")
 public class AppointmentController {
     @Autowired
     private AppointmentService appointmentService;
@@ -25,6 +28,7 @@ public class AppointmentController {
             tags = { "Appointment" }
     )
     @PostMapping("/book")
+    @PreAuthorize("hasAnyRole('ADMIN','PATIENT')")
     public ResponseEntity<ApiResponse<AppointmentResponseDTO>> bookAppointment(@Valid @RequestBody AppointmentRequestDTO appointmentDTO) {
         AppointmentResponseDTO savedAppointment = appointmentService.bookAppointment(appointmentDTO);
 
@@ -52,7 +56,7 @@ public class AppointmentController {
                 savedAppointment
         );
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @Operation(

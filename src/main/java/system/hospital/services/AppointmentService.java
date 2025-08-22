@@ -77,7 +77,7 @@ public class AppointmentService {
 
     public AllAppointmentResponseDTO updateAppointment(int appointmentId, AppointmentUpdateRequestDTO updateDTO) {
         LocalDateTime appointmentDateTime = updateDTO.getAppointmentDateTime();
-        if (appointmentDateTime.isBefore(LocalDateTime.now())) {
+        if (appointmentDateTime!=null && appointmentDateTime.isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Appointment date and time must be in the present or future.");
         }
 
@@ -90,15 +90,19 @@ public class AppointmentService {
             throw new AccessDeniedException("Only approved doctors can book appointment with patient.");
         }
 
+        if(appointment.getStatus().equalsIgnoreCase("cancelled")){
+            throw new IllegalArgumentException("Appointment is cancelled, cannot confirm or reschedule.");
+        }
+
         String status=updateDTO.getStatus().trim();
         if(status.equalsIgnoreCase("rescheduled") && (appointment.getStatus().equalsIgnoreCase("confirmed") || appointment.getStatus().equalsIgnoreCase("rescheduled"))){
             appointment.setStatus(status);
             appointment.setAppointmentDateTime(updateDTO.getAppointmentDateTime());
             appointment.setDoctor(doctor);
-        }else if(status.equalsIgnoreCase("confirmed")){
+        }else if(status.equalsIgnoreCase("confirmed") ){
             appointment.setStatus(status);
             appointment.setDoctor(doctor);
-        }else if(status.equalsIgnoreCase("cancelled") && (appointment.getStatus().equalsIgnoreCase("confirmed") || appointment.getStatus().equalsIgnoreCase("cancelled"))){
+        }else if(status.equalsIgnoreCase("cancelled")){
             appointment.setStatus(status);
             appointment.setCancellationReason(updateDTO.getCancellationReason());
         }else{
