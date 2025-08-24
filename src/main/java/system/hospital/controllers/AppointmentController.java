@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
 import system.hospital.services.AppointmentService;
 
+import java.util.Date;
 import java.util.List;
 
 @Tag(name = "Appointment", description = "Operations related to patient appointment, approval,update")
@@ -86,9 +88,9 @@ public class AppointmentController {
             description = "Allows ADMIN and DOCTOR to view their appointments.",
             tags = { "Appointment" }
     )
-    @GetMapping("/doctor/{doctorId}")
-    public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentByDoctorId(@PathVariable int doctorId) {
-        List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentByDoctorId(doctorId);
+    @GetMapping("/schedule")
+    public ResponseEntity<ApiResponse<List<AllAppointmentResponseDTO>>> getAppointmentSchedule(@RequestParam int doctorId, @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date date) {
+        List<AllAppointmentResponseDTO> dto = appointmentService.getAppointmentSchedule(doctorId,date);
         return ResponseEntity.ok(new ApiResponse<>(200, "Appointments retrieved successfully", dto));
     }
 

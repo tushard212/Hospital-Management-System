@@ -14,7 +14,11 @@ import system.hospital.repositories.DoctorRepository;
 import system.hospital.repositories.PatientRepository;
 import system.hospital.repositories.UserRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -150,10 +154,12 @@ public class AppointmentService {
     }
 
     public List<AllAppointmentResponseDTO> getAllAppointments() {
-        List<Appointment> appointments = appointmentRepository.findAll();
+        List<Appointment> appointments = appointmentRepository.findAllByAppointmentDateTimeAfter(LocalDateTime.now());
+
+//        List<Appointment> appointments = appointmentRepository.findAll();
 
         if (appointments.isEmpty()) {
-            throw new ResourceNotFoundException("No appointments found in the system.");
+            throw new ResourceNotFoundException("No appointments found.");
         }
 
         User admin = new User();
@@ -225,14 +231,31 @@ public class AppointmentService {
         return AppointmentMapper.toDtoAll(appointment, patientDetails, doctorDetails);
     }
 
-    public List<AllAppointmentResponseDTO> getAppointmentByDoctorId(int doctorId) {
+    public List<AllAppointmentResponseDTO> getAppointmentSchedule(int doctorId, Date date) {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(()->new ResourceNotFoundException("Doctor with ID: "+doctorId+" not found."));
         User doctorUser = userRepository.findById(doctorId)
                 .orElseThrow(()->new ResourceNotFoundException("Doctor with ID: "+doctorId+" not found."));
-        List<Appointment> appointments = appointmentRepository.findAllByDoctor_DoctorId(doctorId);
-        if(appointments.isEmpty()){
-            throw new ResourceNotFoundException("No appointments found.");
+
+        // Convert Date to LocalDate
+        LocalDate inputDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate today = LocalDate.now();
+
+        // Check if the date is in the past
+        if (inputDate.isBefore(today)) {
+            throw new IllegalArgumentException("Provided date is in the past. Please select today or a future date.");
+        }
+
+        // Define start and end of the day
+        LocalDateTime startOfDay = inputDate.atStartOfDay();
+        LocalDateTime endOfDay = inputDate.atTime(LocalTime.MAX);
+
+        // Fetch appointments for the doctor on the given date
+        List<Appointment> appointments = appointmentRepository
+                .findByDoctor_DoctorIdAndAppointmentDateTimeBetween(doctorId, startOfDay, endOfDay);
+
+        if (appointments.isEmpty()) {
+            throw new ResourceNotFoundException("No appointments found for the given date.");
         }
 
         return appointments.stream().map(appointment->{
@@ -259,11 +282,19 @@ public class AppointmentService {
 
     public List<AllAppointmentResponseDTO> getAppointmentByPatientId(int patientId) {
         List<Appointment> appointments = appointmentRepository.findAllByPatient_PatientId(patientId);
-        if(appointments.isEmpty()){
-            throw new ResourceNotFoundException("No appointments found.");
+        List<Appointment> upcomingAppointments = appointments.stream()
+                .filter(appointment -> appointment.getAppointmentDateTime().isAfter(LocalDateTime.now()))
+                .collect(Collectors.toList());
+
+        if (upcomingAppointments.isEmpty()) {
+            throw new ResourceNotFoundException("No upcoming appointments found.");
         }
 
-        return appointments.stream().map(appointment->{
+//        if(appointments.isEmpty()){
+//            throw new ResourceNotFoundException("No appointments found.");
+//        }
+
+        return upcomingAppointments.stream().map(appointment->{
             User patientUser = userRepository.findById(patientId)
                     .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + patientId + " does not exist."));
             Patient patient = patientRepository.findById(patientId)

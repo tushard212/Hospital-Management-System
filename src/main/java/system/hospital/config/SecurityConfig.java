@@ -78,14 +78,16 @@ public class SecurityConfig {
                                         "/webjars/**",
                                         "/api/auth/login",
                                         "/api/users/register",
+                                        "/api/users/*",
+                                        "/api/users/*/update",
                                         "/api/auth/change-password"
                                 ).permitAll()
-                                .requestMatchers(HttpMethod.POST, "/api/auth/login").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
+//                                .requestMatchers(HttpMethod.POST, "/api/auth/login").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
                                 .requestMatchers(HttpMethod.POST, "/api/auth/*/approve").hasRole("ADMIN")
 
                                 //user controller
-                                .requestMatchers(HttpMethod.PUT, "/api/users/*/update").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
-                                .requestMatchers(HttpMethod.GET, "/api/users/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
+//                                .requestMatchers(HttpMethod.PUT, "/api/users/*/update").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
+//                                .requestMatchers(HttpMethod.GET, "/api/users/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
                                 .requestMatchers(HttpMethod.DELETE, "/api/users/*/delete").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/users/patients").hasRole("ADMIN")
@@ -95,10 +97,10 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/api/users/by-username").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/users/by-email").hasRole("ADMIN")
 
-//                    appointment controller
-                                .requestMatchers(HttpMethod.GET, "/api/appointments/*").hasRole("ADMIN")
+                                 //appointment controller
+                                .requestMatchers(HttpMethod.GET, "/api/appointments/*").hasAnyRole("ADMIN","DOCTOR")
                                 .requestMatchers(HttpMethod.PUT, "/api/appointments/*/update").hasAnyRole("ADMIN", "DOCTOR")
-                                .requestMatchers(HttpMethod.GET, "/api/appointments/doctor/*").hasAnyRole("ADMIN", "DOCTOR")
+                                .requestMatchers(HttpMethod.GET, "/api/appointments/schedule").hasAnyRole("ADMIN", "DOCTOR")
                                 .requestMatchers(HttpMethod.POST, "/api/appointments/book").hasAnyRole("ADMIN", "PATIENT")
                                 .requestMatchers(HttpMethod.GET, "/api/appointments/patient/*").hasAnyRole("ADMIN", "PATIENT")
                                 .requestMatchers(HttpMethod.GET, "/api/appointments").hasRole("ADMIN")
@@ -110,13 +112,13 @@ public class SecurityConfig {
                                 .requestMatchers(HttpMethod.GET, "/api/test-requests/doctor/*").hasAnyRole("ADMIN", "DOCTOR")
                                 .requestMatchers(HttpMethod.GET, "/api/test-requests").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.DELETE, "/api/test-requests/*/delete").hasRole("ADMIN")
-                                .requestMatchers(HttpMethod.POST, "/api/test-requests/*/assign").hasRole("ADMIN")
+                                .requestMatchers(HttpMethod.PUT, "/api/test-requests/*/assign").hasRole("ADMIN")
 
                                 //reports controller
                                 .requestMatchers(HttpMethod.PUT, "/api/reports/*/update").hasAnyRole("ADMIN", "LABTECH")
                                 .requestMatchers(HttpMethod.POST, "/api/reports/add").hasAnyRole("ADMIN", "LABTECH")
                                 .requestMatchers(HttpMethod.GET, "/api/reports/labtech/*").hasAnyRole("ADMIN", "LABTECH")
-                                .requestMatchers(HttpMethod.GET, "/api/reports/view/*").hasAnyRole("ADMIN", "LABTECH")
+                                .requestMatchers(HttpMethod.GET, "/api/reports/view/*").hasAnyRole("ADMIN", "PATIENT")
                                 .requestMatchers(HttpMethod.GET, "/api/reports/*").hasAnyRole("ADMIN", "DOCTOR", "PATIENT", "LABTECH")
                                 .requestMatchers(HttpMethod.DELETE, "/api/reports/*/delete").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/reports").hasRole("ADMIN")
