@@ -116,8 +116,8 @@ The domain model is represented by a set of core JPA entities that map to the da
 
 The project follows a standard package-by-type structure, which promotes modularity and makes the codebase easy to navigate.
 
+```
 system.hospital
-
 ├── aspects         // AOP Logging Aspect for cross-cutting concerns
 ├── config          // SecurityConfig, WebConfig, etc.
 ├── controller      // REST API Controllers for each domain
@@ -128,6 +128,7 @@ system.hospital
 ├── repositories    // Spring Data JPA repository interfaces
 ├── services        // Business logic and transaction management
 └── utility         // Utility class for password salt and hash generation
+```
 
 ## API Endpoint Documentation
 
