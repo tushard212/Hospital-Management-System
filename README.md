@@ -4,9 +4,6 @@ A secure, multi-role backend system built with Spring Boot, Java, and PostgreSQL
 
 ![Language](https://img.shields.io/badge/Language-Java-blue.svg)
 ![Framework](https://img.shields.io/badge/Framework-Spring%20Boot-green.svg)
-!(https://img.shields.io/badge/Database-PostgreSQL-blue.svg)
-!(https://img.shields.io/badge/Build-Maven-red.svg)
-![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)
 
 ## Project Overview
 
@@ -28,7 +25,7 @@ The system is designed to serve a diverse set of users within a hospital ecosyst
 
 ### Role-Based Capabilities
 
-The system's functionality is partitioned based on user roles to ensure data privacy and operational efficiency. Each role has a dedicated set of permissions and capabilities. [1]
+The system's functionality is partitioned based on user roles to ensure data privacy and operational efficiency. Each role has a dedicated set of permissions and capabilities.
 
 #### Patient
 *   **Account Management:** Register for a new account and manage personal profile information.
@@ -64,7 +61,7 @@ The development of the core features was guided by the following user stories, w
 | US3 | As a doctor, I want to view my schedule and patient appointments. | Doctor | High |
 | US4 | As a doctor, I want to issue a prescription after a consultation. | Doctor | High |
 | US5 | As a lab technician, I want to process test requests and upload reports.| Lab Technician | High |
-| US6 | As an admin, I want to approve new doctor registrations. | Admin | Medium |
+| US6 | As an admin, I want to approve new doctor and labtechnician registrations. | Admin | Medium |
 
 ## Technology Stack & Tools
 
@@ -84,10 +81,10 @@ The system's architecture is founded on established software design principles t
 
 ### Layered Architecture
 
-The application follows a strict three-layered architecture, a proven pattern for building scalable and maintainable enterprise applications. [1]
+The application follows a strict three-layered architecture, a proven pattern for building scalable and maintainable enterprise applications.
 
 *   **Controller (API Layer):** This layer is responsible for handling all incoming HTTP requests. Its duties include receiving requests, validating input data (e.g., path variables, request bodies), and delegating the processing to the appropriate service. It acts as the primary interface between the client and the application's business logic.
-*   **Service (Business Logic Layer):** This is the core of the application, where all business rules and logic reside. Services orchestrate calls to repositories, perform complex validations, and manage data consistency. The use of `@Transactional` annotations at this layer ensures that database operations are executed as atomic units, maintaining data integrity.
+*   **Service (Business Logic Layer):** This is the core of the application, where all business rules and logic reside. Services orchestrate calls to repositories, perform complex validations, and manage data consistency.
 *   **Repository (Data Access Layer):** This layer abstracts all interactions with the PostgreSQL database. By leveraging Spring Data JPA, it provides a clean, high-level interface for performing CRUD (Create, Read, Update, Delete) operations without requiring boilerplate data access code.
 
 ### Key Design Choices
@@ -120,15 +117,18 @@ The domain model is represented by a set of core JPA entities that map to the da
 
 The project follows a standard package-by-type structure, which promotes modularity and makes the codebase easy to navigate.
 
-app.hms
+system.hospital
+
+├── aspects         // AOP Logging Aspect for cross-cutting concerns
 ├── config          // SecurityConfig, WebConfig, etc.
 ├── controller      // REST API Controllers for each domain
 ├── dto             // Data Transfer Objects for API requests/responses
 ├── entities        // JPA Entity classes mapping to database tables
 ├── exceptions      // Custom exception classes and global handler
-├── logging         // AOP Logging Aspect for cross-cutting concerns
+├── mappers         // conversion of Entities to DTO's and vice versa.
 ├── repositories    // Spring Data JPA repository interfaces
-└── services        // Business logic and transaction management
+├── services        // Business logic and transaction management
+└── utility         // Utility class for password salt and hash generation
 
 ## API Endpoint Documentation
 
@@ -138,39 +138,55 @@ The following tables provide a sample of the key REST API endpoints, organized b
 
 | HTTP Method | Endpoint Path | Description | Authorized Role(s) |
 | :---------- | :------------------------------------------ | :---------------------------------------------- | :----------------- |
-| `POST` | `/api/users/register/patient` | Registers a new patient user. | Public |
-| `POST` | `/api/users/register/doctor` | Registers a new doctor, pending admin approval. | Public |
-| `POST` | `/api/users/register/labtech` | Registers a new lab technician, pending admin approval. | Public |
-| `GET` | `/api/users/{userId}` | Retrieves a user's details. | `Admin`, Owner |
+| `POST` | `/api/users/register` | Registers a new user (Admin, Doctor, Patient, LabTech), pending for approval in case of doctors and labtech. | Public |
+| `GET` | `/api/users/{userId}` | Retrieves a user's details. | Public |
 | `GET` | `/api/users` | Retrieves a list of all users. | `Admin` |
-| `PUT` | `/api/users/patient/{patientId}` | Updates a patient's profile. | `Patient` (Owner) |
-| `PUT` | `/api/users/doctor/{doctorId}/approve` | Approves a doctor registration. | `Admin` |
+| `GET` | `/api/users/patients` | Retrieves a list of Patients. | `Admin` |
+| `GET` | `/api/users/doctors` | Retrieves a list of Doctors. | `Admin` |
+| `GET` | `/api/users/admins` | Retrieves a list of Admins. | `Admin` |
+| `GET` | `/api/users/labtech` | Retrieves a list of Lab Technicians. | `Admin` |
+| `GET` | `/api/users/by-username` | Retrieves a user by his username. | `Admin` |
+| `GET` | `/api/users/by-email` | Retrieves a user by his email. | `Admin` |
+| `PUT` | `/api/users/{userId}/update` | Updates a users's profile. | Public |
 
 ### Appointment Domain
 
 | HTTP Method | Endpoint Path | Description | Authorized Role(s) |
 | :---------- | :--------------------------------------- | :---------------------------------------------- | :----------------- |
-| `POST` | `/api/appointments` | Books a new appointment. | `Patient` |
-| `GET` | `/api/appointments/{id}` | Retrieves details for a specific appointment. | `Patient`, `Doctor`, `Admin` |
-| `GET` | `/api/appointments/doctor/{doctorId}` | Retrieves a doctor's schedule. | `Doctor`, `Admin` |
-| `PUT` | `/api/appointments/{id}/status` | Updates appointment status (Confirmed, Cancelled). | `Doctor`, `Patient` |
+| `POST` | `/api/appointments/book` | Books a new appointment. | `Patient`, `Admin` |
+| `GET` | `/api/appointments` | Retrieves list of all appointments. | `Admin` |
+| `GET` | `/api/appointments/{appointmentId}` | Retrieves details for a specific appointment. | `Admin` |
+| `GET` | `/api/appointments/doctor/{doctorId}` | Retrieves all appointments for the doctor. | `Admin`, `Doctor` |
+| `GET` | `/api/appointments/patient/{patientId}` | Retrieves all appointments for the patient. | `Admin`, `Patient` |
+| `GET` | `/api/appointments/doctor/{doctorId}/schedule` | Retrieves a doctor's schedule. | `Doctor`, `Admin` |
+| `PUT` | `/api/appointments/{id}/update` | Updates appointment status (Confirmed, Rescheduled, Cancelled). | `Doctor`, `Admin` |
 
 ### Medical Records & Prescriptions
 
 | HTTP Method | Endpoint Path | Description | Authorized Role(s) |
 | :---------- | :--------------------------------------- | :---------------------------------------------- | :----------------- |
-| `POST` | `/api/medicalrecords` | Creates a new medical record entry. | `Doctor` |
-| `POST` | `/api/prescriptions` | Issues a new prescription. | `Doctor` |
-| `GET` | `/api/prescriptions/patient/{patientId}` | Retrieves a patient's prescriptions. | `Patient`, `Doctor` |
+| `POST` | `/api/records/add` | Creates a new medical record entry. | `Doctor`, `Admin` |
+| `POST` | `/api/prescriptions/add` | Issues a new prescription(s) list. | `Doctor`, `Admin` |
+| `GET` | `/api/prescriptions/patient/{patientId}` | Retrieves a patient's prescriptions. | `Patient`, `Admin` |
+| `GET` | `/api/prescriptions/{prescriptionId}` | Retrieves a list of prescriptions based on ID. | `Doctor`, `Admin` |
+| `GET` | `/api/records/{recordId}` | Retrieves a medical record entry by ID. | `Admin`, `Doctor` |
+| `GET` | `/api/records/doctor/{doctorId}` | Retrieves a doctor's medical record entries. | `Admin`, `Doctor` |
+| `PUT` | `/api/records/{recordId}/update` | Update a medical record entry. | `Doctor`, `Admin` |
+| `PUT` | `/api/prescriptions/{prescriptionId}/update` | Update a list pf Prescriptions. | `Doctor`, `Admin` |
 
-### Diagnostic Tests
+### Diagnostic Tests & Reports
 
 | HTTP Method | Endpoint Path | Description | Authorized Role(s) |
 | :---------- | :--------------------------------------- | :---------------------------------------------- | :----------------- |
-| `POST` | `/api/tests/requests` | Creates a new diagnostic test request. | `Doctor` |
-| `GET` | `/api/tests/requests/doctor/{doctorId}` | Retrieves a doctor's test requests. | `Doctor`, `Lab Technician` |
-| `POST` | `/api/tests/reports` | Uploads a new diagnostic report. | `Lab Technician` |
-| `GET` | `/api/tests/reports/patient/{patientId}` | Retrieves a patient's reports. | `Patient`, `Doctor` |
+| `POST` | `/api/test-requests/add` | Creates a new test request. | `Doctor`, `Admin` |
+| `GET` | `/api/test-requests` | Retrieves all test requests. | `Admin` |
+| `GET` | `/api/test-requests/doctor/{doctorId}` | Retrieves a doctor's test requests. | `Doctor`, `Admin` |
+| `PUT` | `/api/test-requests/{testId}/assign` | Assigns a Lab Technician to a Test Request. | `Admin` |
+| `PUT` | `/api/test-requests/{testId}/update` | Assigns a Lab Technician to a Test Request. | `Admin`, `Doctor` |
+| `POST` | `/api/reports/add` | Generate a patient's diagnostic report. | `Admin`, `Lab Technician` |
+| `PUT` | `/api/reports/{reportID}/update` | Update a patient's report. | `Admin`, `Lab Technician` |
+| `GET` | `/api/reports/view/{patientId}` | View a patient's report. | `Admin`, `Patient` |
+| `GET` | `/api/reports/{reportId}` | Get a diagnostic report. | Public |
 
 ## Getting Started: Setup and Installation
 
@@ -188,16 +204,16 @@ Ensure you have the following software installed on your system:
 
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/your-username/hospital-management-system.git](https://github.com/your-username/hospital-management-system.git)
-    cd hospital-management-system
+    git clone [(https://github.com/Khushit-Rathod/Hospital_Management_System)](https://github.com/Khushit-Rathod/Hospital_Management_System.git)
+    cd Hospital_Management_System
     ```
 
 2.  **Configure the database:**
-    *   Create a new database in your local PostgreSQL instance (e.g., `hms_db`).
+    *   Create a new database in your local PostgreSQL instance (e.g., `hospital_db`).
     *   Navigate to the `src/main/resources/` directory and open the `application.properties` file.
     *   Update the following properties to match your local PostgreSQL configuration:
         ```properties
-        spring.datasource.url=jdbc:postgresql://localhost:5432/hms_db
+        spring.datasource.url=jdbc:postgresql://localhost:5432/hospital_db
         spring.datasource.username=your_postgres_username
         spring.datasource.password=your_postgres_password
         ```
@@ -227,7 +243,7 @@ The project employs a comprehensive, three-tiered testing strategy to ensure cod
 
 ## Project Roadmap: Future Enhancements
 
-The current MVP provides a solid foundation, and the following enhancements are planned as part of the project's strategic roadmap. This roadmap illustrates a clear path from the current state to a more feature-rich, enterprise-grade system. [1]
+The current MVP provides a solid foundation, and the following enhancements are planned as part of the project's strategic roadmap. This roadmap illustrates a clear path from the current state to a more feature-rich, enterprise-grade system.
 
 *   **JWT Authentication:** The first step in scaling the application involves transitioning from the default session-based authentication to a stateless, token-based model using JSON Web Tokens (JWT). This will improve scalability and make it easier to integrate with mobile clients and microservice architectures.
 *   **Dockerized Deployment:** To streamline deployment and ensure consistency across environments (local, staging, production), the application will be containerized using Docker. This simplifies the setup process and makes the application more portable.
