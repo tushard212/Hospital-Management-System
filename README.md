@@ -7,9 +7,9 @@ A secure, multi-role backend system built with Spring Boot, Java, and PostgreSQL
 
 ## Project Overview
 
-This repository contains the source code for the backend of a multi-role Hospital Management System (HMS). The system is architected using a classic three-layered pattern (Controller → Service → Repository) and is built with the Spring Boot framework to ensure robustness, scalability, and rapid development. [1]
+This repository contains the source code for the backend of a multi-role Hospital Management System (HMS). The system is architected using a classic three-layered pattern (Controller → Service → Repository) and is built with the Spring Boot framework to ensure robustness, scalability, and rapid development.
 
-The project is intentionally designed as a Minimum Viable Product (MVP). This strategic approach focuses on delivering a stable foundation with the most critical features first, establishing a solid architectural base that can be extended methodically. The initial scope covers the essential domains of a modern healthcare facility: comprehensive user management, appointment scheduling, secure medical records, and diagnostic reporting workflows. [1] The decision to build an MVP allows for a focused implementation of core functionalities while defining a clear and logical path for future enhancements, such as payment integration and telemedicine capabilities. This demonstrates a product-oriented mindset, prioritizing the delivery of immediate value while planning for long-term growth and complexity.
+The project is intentionally designed as a Minimum Viable Product (MVP). This strategic approach focuses on delivering a stable foundation with the most critical features first, establishing a solid architectural base that can be extended methodically. The initial scope covers the essential domains of a modern healthcare facility: comprehensive user management, appointment scheduling, secure medical records, and diagnostic reporting workflows. The decision to build an MVP allows for a focused implementation of core functionalities while defining a clear and logical path for future enhancements, such as payment integration and telemedicine capabilities. This demonstrates a product-oriented mindset, prioritizing the delivery of immediate value while planning for long-term growth and complexity.
 
 ## Core Features & Scope
 
@@ -52,7 +52,7 @@ The system's functionality is partitioned based on user roles to ensure data pri
 
 ## User Stories
 
-The development of the core features was guided by the following user stories, which capture the primary requirements from the perspective of each user role. [1]
+The development of the core features was guided by the following user stories, which capture the primary requirements from the perspective of each user role.
 
 | ID | User Story | Role | Priority |
 | :-- | :---------------------------------------------------------------------- | :-------------- | :------- |
@@ -65,7 +65,7 @@ The development of the core features was guided by the following user stories, w
 
 ## Technology Stack & Tools
 
-The project leverages a modern, robust, and widely adopted technology stack to ensure performance, security, and maintainability. [1]
+The project leverages a modern, robust, and widely adopted technology stack to ensure performance, security, and maintainability.
 
 *   **Framework:** Spring Boot
 *   **Language:** Java
@@ -93,7 +93,6 @@ Several key design decisions were made to ensure the system is secure, robust, a
 
 *   **Role-Based Security:** The application is secured using Spring Security to enforce strict access control. Endpoints are protected based on user roles, preventing unauthorized access to sensitive data. For example, a patient is programmatically forbidden from accessing another patient's medical records or any doctor-specific endpoints.
 *   **Data Transfer Objects (DTOs):** DTOs are used extensively to decouple the API's public contract from the internal database entities. This is a critical design choice for both security and maintainability. By using DTOs, the API exposes only the necessary data fields, preventing sensitive information (like password hashes) from being accidentally leaked. This pattern also allows the internal database model to evolve without breaking the public API contract.
-*   **Transactional Services:** Data consistency is paramount in a healthcare system. By applying the `@Transactional` annotation to service methods, the application ensures that a sequence of database operations either completes entirely or fails as a whole, preventing partial updates and maintaining the integrity of the data.
 *   **Global Exception Handling:** A centralized exception handling mechanism using `@RestControllerAdvice` is implemented. This allows the application to catch exceptions thrown from any layer and translate them into consistent, well-formatted, and meaningful JSON error responses for the client.
 *   **Secure Authentication:** The system prioritizes user security by never storing passwords in plain text. For each user, a unique `PasswordSalt` is generated and combined with the user's password. The result is then hashed to create a secure `PasswordHash`, which is what is stored in the database. This practice makes it computationally infeasible to reverse-engineer passwords even if the database is compromised.
 
@@ -101,7 +100,7 @@ The combination of these design choices creates a system where security and main
 
 ### Core Domain Entities
 
-The domain model is represented by a set of core JPA entities that map to the database schema [1]:
+The domain model is represented by a set of core JPA entities that map to the database schema:
 *   **User:** A supertype entity holding common attributes for all users (e.g., username, password hash, name, contact information).
 *   **Admins, Doctors, Lab Technicians, Patients:** Subtype entities that extend the `User` entity with role-specific details.
 *   **HospitalDepartments & TestTypes:** Master data entities managed by Admins.
