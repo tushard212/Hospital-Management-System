@@ -1,4 +1,4 @@
-# Hospital Management System: Backend
+# Hospital Management System
 
 A secure, multi-role backend system built with Spring Boot, Java, and PostgreSQL, featuring a layered architecture for managing core hospital operations.
 
