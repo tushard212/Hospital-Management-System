@@ -43,6 +43,8 @@ public class AppointmentService {
     private ActivityLogService  activityLogService;
 
     public AppointmentResponseDTO bookAppointment(AppointmentRequestDTO dto) throws IllegalArgumentException {
+        Patient patient = patientRepository.findById(dto.getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " does not exist."));
 
         LocalDateTime appointmentDateTime = dto.getAppointmentDateTime();
         if (appointmentDateTime.isBefore(LocalDateTime.now())) {
@@ -56,9 +58,6 @@ public class AppointmentService {
         if (exists) {
             throw new IllegalArgumentException("Appointment already exists for this patient at the specified date and time.");
         }
-
-        Patient patient = patientRepository.findById(dto.getPatientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Patient with ID: " + dto.getPatientId() + " does not exist."));
 
         Appointment appointment = AppointmentMapper.toEntity(dto, patient);
 

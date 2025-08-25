@@ -73,15 +73,10 @@ public class DiagnosticReportService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
         User patientUser = userRepository.findById(recordEntry.getPatient().getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
-        TestType testType = testTypeRepository.findById(dto.getTestTypeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Test Type with ID: " + dto.getTestTypeId() + " not found."));
         List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
         User labTechUser = userRepository.findById(dto.getLabTechId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lab Tech with ID: " + dto.getLabTechId() + " not found."));
 
-        if (!labTechnician.getApprovalStatus().equalsIgnoreCase("approved")) {
-            throw new AccessDeniedException("Lab Technician with ID: " + labTechnician.getLabTechId() + " and Username: " + labTechUser.getUsername() + " is not approved yet.");
-        }
         DiagnosticReport diagnosticReport = DiagnosticReportMapper.toEntity(dto, labTechnician, testRequest);
 
         DiagnosticReport savedReport = diagnosticReportRepository.save(diagnosticReport);
@@ -103,7 +98,6 @@ public class DiagnosticReportService {
         String patientMessage = "Your diagnostic report for test request ID " + testRequest.getRequestId() + " is now available.";
         String doctorMessage = "Diagnostic report for your patient (ID " + patient.getPatientId() + ") and test request ID " + testRequest.getRequestId() + " has been completed.";
         String labTechMessage = "You have successfully completed the diagnostic report for test request ID " + testRequest.getRequestId() + ".";
-
 
         String ipAddress = "192.168.1.100"; // You can dynamically fetch this if needed
 
@@ -147,8 +141,8 @@ public class DiagnosticReportService {
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getDoctor().getDoctorId() + " not found."));
         User patientUser = userRepository.findById(recordEntry.getPatient().getPatientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor with ID: " + recordEntry.getPatient().getPatientId() + " not found."));
-        TestType testType = testTypeRepository.findById(dto.getTestTypeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Test Type with ID: " + dto.getTestTypeId() + " not found."));
+        TestType testType = testTypeRepository.findById(testRequest.getTestType().getTestTypeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Test Type with ID: " + testRequest.getTestType().getTestTypeId() + " not found."));
         List<Prescription> prescriptions = prescriptionRepository.findByMedicalRecordEntry(recordEntry);
         LabTechnician labTechnician = labTechnicianRepository.findById(dto.getLabTechId())
                 .orElseThrow(() -> new ResourceNotFoundException("Lab Technician with ID: " + dto.getLabTechId() + " not found."));
@@ -388,7 +382,5 @@ public class DiagnosticReportService {
         activityLogService.logPrescriptionDeletion(admin, diagnosticReport.getReportId(), ipAddress);
 
         diagnosticReportRepository.delete(diagnosticReport);
-
-
     }
 }

@@ -14,8 +14,6 @@ public class DiagnosticReportDTO {
     private int requestId;
     @NotNull(message = "Lab Technician ID is required")
     private int labTechId;
-    @NotNull(message = "Test Type ID is required")
-    private int testTypeId;
     @NotBlank(message = "Results summary is required")
     private String resultsSummary;
     private String detailedResults;
