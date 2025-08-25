@@ -116,6 +116,9 @@ public class PrescriptionService {
                 .map(PrescriptionMapper::toDto)
                 .collect(Collectors.toList());
 
+        if(result.isEmpty()){
+            throw new ResourceNotFoundException("No Prescriptions present.");
+        }
         // Assume admin and IP
         User admin = new User();
         admin.setUserId(3);
@@ -169,6 +172,9 @@ public class PrescriptionService {
                 .map(PrescriptionMapper::toDto)
                 .collect(Collectors.toList());
 
+        if(result.isEmpty()){
+            throw new ResourceNotFoundException("No Prescriptions found.");
+        }
         // Assume admin and IP
         User admin = new User();
         admin.setUserId(3);
