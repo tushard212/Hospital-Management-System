@@ -150,16 +150,11 @@ public class TestRequestService {
 
         testRequest.setStatus("Assigned");
         testRequestRepository.save(testRequest);
-        String message = "You have been assigned to Test Request ID: " + testRequest.getRequestId() + ". Please review and proceed.";
+        String message = "You have been assigned to Test Request with ID: " + testRequest.getRequestId() + ". Please review and proceed.";
         notificationService.createAppointmentUpdateNotification2(user, message);
-        User admin = new User();
-        admin.setUserId(3);
-        admin.setUsername("admin");
-        admin.setUserType("ADMIN");
 
         String ipAddress = "192.168.1.100";
-
-        activityLogService.logLabTechAssignment(admin, testRequest.getRequestId(), labTechnician.getLabTechId(), ipAddress);
+        activityLogService.logLabTechAssignment(user, testRequest.getRequestId(), labTechnician.getLabTechId(), ipAddress);
         return UserMapper.toDto(user, null, null, labTechnician, null);
     }
 

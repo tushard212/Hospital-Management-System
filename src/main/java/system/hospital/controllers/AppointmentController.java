@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import system.hospital.dto.*;
+import system.hospital.exceptions.ResourceNotFoundException;
 import system.hospital.services.AppointmentService;
 
 import java.util.Date;
@@ -50,6 +51,14 @@ public class AppointmentController {
     )
     @PutMapping("/{appointmentId}/update")
     public ResponseEntity<ApiResponse<AllAppointmentResponseDTO>> updateAppointment(@PathVariable int appointmentId,@Valid @RequestBody AppointmentUpdateRequestDTO appointmentDTO) {
+
+        if ("rescheduled".equalsIgnoreCase(appointmentDTO.getStatus()) && appointmentDTO.getAppointmentDateTime() == null) {
+            throw new ResourceNotFoundException("Appointment Date and Time is required");
+        }
+        if ("cancelled".equalsIgnoreCase(appointmentDTO.getStatus()) && appointmentDTO.getCancellationReason() == null) {
+            throw new ResourceNotFoundException("Cancellation Reason is required");
+        }
+
         AllAppointmentResponseDTO savedAppointment = appointmentService.updateAppointment(appointmentId,appointmentDTO);
 
         ApiResponse<AllAppointmentResponseDTO> response = new ApiResponse<>(

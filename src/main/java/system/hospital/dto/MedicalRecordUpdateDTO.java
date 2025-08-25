@@ -14,6 +14,7 @@ public class MedicalRecordUpdateDTO {
     private int doctorId;
     @NotBlank(message = "Diagnosis is required")
     private String diagnosis;
+    @NotBlank(message = "Symptoms is required")
     private String symptoms;
     private String treatmentPlan;
     private String notes;

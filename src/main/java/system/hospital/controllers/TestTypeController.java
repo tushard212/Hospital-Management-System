@@ -2,6 +2,7 @@ package system.hospital.controllers;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class TestTypeController {
     @Operation(summary = "Add a new test type", description = "Creates a new test type in the system")
 
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse<TestTypeResponseDTO>> createTestType(@RequestBody TestTypeRequestDTO dto) {
+    public ResponseEntity<ApiResponse<TestTypeResponseDTO>> createTestType(@Valid @RequestBody TestTypeRequestDTO dto) {
         TestTypeResponseDTO testType = testTypeService.createTestType(dto);
         ApiResponse<TestTypeResponseDTO> response = new ApiResponse<>(
                 201,
@@ -51,7 +52,7 @@ public class TestTypeController {
 
     @Operation(summary = "Update test type", description = "Updates an existing test type using its ID")
     @PutMapping("/{id}/update")
-    public ResponseEntity<ApiResponse<TestTypeResponseDTO>> updateTestType(@PathVariable int id, @RequestBody TestTypeRequestDTO dto) {
+    public ResponseEntity<ApiResponse<TestTypeResponseDTO>> updateTestType(@PathVariable int id,@Valid @RequestBody TestTypeRequestDTO dto) {
         TestTypeResponseDTO savedTest = testTypeService.updateTestType(id, dto);
 
         ApiResponse<TestTypeResponseDTO> response = new ApiResponse<>(

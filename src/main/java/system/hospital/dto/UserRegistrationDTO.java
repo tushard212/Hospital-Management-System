@@ -27,6 +27,8 @@ public class UserRegistrationDTO {
     private String email;
     @NotBlank(message = "Phone Number is required")
     private String phoneNumber; // Optional
+    @NotBlank(message = "User Type is required")
+    private String userType;
 // Fields specific to Patient registration (can be null for
 //    Doctor/LabTech)
     private LocalDate dateOfBirth;
@@ -36,7 +38,6 @@ public class UserRegistrationDTO {
 //    Patient/LabTech)
     private String specialization;
     private String licenseNumber;
-    private String userType;
     private String departmentName;
 // private Long departmentId; // If department is selected during
 //    registration
