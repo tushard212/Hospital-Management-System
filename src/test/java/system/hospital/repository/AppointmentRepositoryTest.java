@@ -29,20 +29,20 @@ public class AppointmentRepositoryTest {
             this.appointmentRepository = appointmentRepository;
         }
 
-        public boolean existsByPatientIdAndAppointmentDateTime(Long patientId, LocalDateTime dateTime) {
+        public boolean existsByPatientIdAndAppointmentDateTime(int patientId, LocalDateTime dateTime) {
             return appointmentRepository.existsByPatientIdAndAppointmentDateTime(patientId, dateTime);
         }
     }
 
     // A hypothetical AppointmentRepository interface
     public interface AppointmentRepository {
-        boolean existsByPatientIdAndAppointmentDateTime(Long patientId, LocalDateTime appointmentDateTime);
+        boolean existsByPatientIdAndAppointmentDateTime(int patientId, LocalDateTime appointmentDateTime);
     }
 
     @Test
     void testExistsByPatientIdAndAppointmentDateTime_whenAppointmentExists_shouldReturnTrue() {
         // Arrange: Define test data and mock the repository's behavior
-        Long patientId = 123L;
+        int patientId = 123;
         LocalDateTime appointmentTime = LocalDateTime.of(2025, 12, 25, 10, 0);
 
         when(appointmentRepository.existsByPatientIdAndAppointmentDateTime(patientId, appointmentTime))
@@ -59,7 +59,7 @@ public class AppointmentRepositoryTest {
     @Test
     void testExistsByPatientIdAndAppointmentDateTime_whenAppointmentDoesNotExist_shouldReturnFalse() {
         // Arrange
-        Long patientId = 456L;
+        int patientId = 456;
         LocalDateTime appointmentTime = LocalDateTime.of(2025, 12, 26, 11, 0);
 
         when(appointmentRepository.existsByPatientIdAndAppointmentDateTime(patientId, appointmentTime))

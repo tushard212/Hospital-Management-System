@@ -120,6 +120,7 @@ public class NotificationService {
         Notification notification = new Notification();
         notification.setRecipientUser(recipient);
         notification.setMessage(message);
+        notification.setSenderType("System");
         notification.setNotificationType("APPOINTMENT_UPDATE");
         notification.setSentTimestamp(LocalDateTime.now());
         //notification.setRead(false); // default to unread

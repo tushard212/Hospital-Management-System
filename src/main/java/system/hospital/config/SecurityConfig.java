@@ -126,7 +126,7 @@ public class SecurityConfig {
                                 //prescription controller
                                 .requestMatchers(HttpMethod.PUT, "/api/prescriptions/*/update").hasAnyRole("ADMIN", "DOCTOR")
                                 .requestMatchers(HttpMethod.POST, "/api/prescriptions/add").hasAnyRole("ADMIN", "DOCTOR")
-                                .requestMatchers(HttpMethod.GET, "/api/prescriptions/*").hasAnyRole("ADMIN", "DOCTOR")
+                                .requestMatchers(HttpMethod.GET, "/api/prescriptions/*").hasAnyRole("ADMIN", "DOCTOR","LABTECH")
                                 .requestMatchers(HttpMethod.GET, "/api/prescriptions/patient/*").hasAnyRole("ADMIN", "PATIENT")
                                 .requestMatchers(HttpMethod.DELETE, "/api/prescriptions/*/delete").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/prescriptions").hasRole("ADMIN")
@@ -134,7 +134,7 @@ public class SecurityConfig {
                                 //record controller
                                 .requestMatchers(HttpMethod.PUT, "/api/records/*/update").hasAnyRole("ADMIN", "DOCTOR")
                                 .requestMatchers(HttpMethod.POST, "/api/records/add").hasAnyRole("ADMIN", "DOCTOR")
-                                .requestMatchers(HttpMethod.GET, "/api/records/*").hasAnyRole("ADMIN", "DOCTOR")
+                                .requestMatchers(HttpMethod.GET, "/api/records/*").hasAnyRole("ADMIN", "DOCTOR","LABTECH")
                                 .requestMatchers(HttpMethod.GET, "/api/records/doctor/*").hasAnyRole("ADMIN", "DOCTOR")
                                 .requestMatchers(HttpMethod.DELETE, "/api/records/*/delete").hasRole("ADMIN")
                                 .requestMatchers(HttpMethod.GET, "/api/records").hasRole("ADMIN")
