@@ -278,7 +278,7 @@ public class UserService {
 
     public UserResponseDTO getUserById(int userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         String userType = user.getUserType().toLowerCase().replaceAll("\\s+", "");
 
