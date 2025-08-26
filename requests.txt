@@ -1,0 +1,294 @@
+********* User Requests *********
+//register user
+->Admin
+{
+  "firstName": "yash",
+  "lastName":"singh",
+  "username": "yash.singh",
+  "password": "Yash326@",
+  "email": "yash.singh@gmail.com",
+  "phoneNumber":"9584626789",
+  "userType": "Admin"
+}
+
+->Lab Tech
+{
+  "firstName": "Vijay",
+  "lastName":"Kumar",
+  "username": "Vijay247$",
+  "password": "84746474",
+  "email": "vijay.kumar@gmail.com",
+  "phoneNumber":"9462716252",
+  "userType": "LabTech",
+  "departmentName":"Orthopedics"
+}
+
+->Doctor
+{
+  "firstName": "Ram",
+  "lastName":"Patil",
+  "username": "ram.patil",
+  "password": "Patil3287!",
+  "email": "ram.patil@gmail.com",
+  "phoneNumber":"8263715262",
+  "userType": "Doctor",
+  "departmentName":"Dermatology",
+  "specialization":"Dermatologist",
+  "licenseNumber":"DI2387"
+}
+
+->Patient
+{
+  "firstName": "Rajkumar",
+  "lastName":"Mehta",
+  "username": "rajkumar323",
+  "password": "Mehta478#",
+  "email": "rajkumar.mehta@gmail.com",
+  "phoneNumber":"8152637162",
+  "userType":"Patient",
+  "gender":"Male",
+  "dateOfBirth":"2003-02-13",
+  "address":"Pune,Maharashtra"
+}
+
+
+//approve user
+http://localhost:8081/api/auth/11/approve
+
+//login user
+{
+  "username":"rajkumar323",
+  "password":"Mehta478#"
+}
+
+//change-password
+{
+  "email":"rajkumar.mehta@gmail.com",
+  "newPassword":"Mehta218#"
+}
+
+//fetch user (admins,labtech,doctor,patient)
+
+//update details
+take from add user
+
+
+
+******** Appointment Requests ********
+//book appointment
+{
+  "patientId": 12,
+  "appointmentDateTime": "2025-08-26T04:30:00",
+  "reasonForVisit": "Follow-up for diabetes management and lab results review"
+}
+
+//exception
+{
+  "patientId": 90,
+  "appointmentDateTime": "2025-08-26T10:30:00",
+  "reasonForVisit": "Follow-up for diabetes management and lab results review"
+}
+
+//update appointment
+->Confirm Appointment
+{
+  "doctorId":4,
+  "status":"Confirmed"
+}
+
+//exception
+->only approved doctors can confirm
+{
+  "doctorId":4
+}
+
+
+->Reschedule Appointment
+{
+  "doctorId": 4,
+  "status": "rescheduled",
+  "appointmentDateTime": "2025-08-27T14:30:00"
+}
+
+//exception
+{
+  "doctorId": 4,
+  "status": "rescheduled"
+}
+
+->Cancel Appointment
+{
+  "doctorId": 10,
+  "status": "cancelled",
+  "cancellationReason": "Taking a Leave"
+}
+
+//exception
+{
+  "doctorId": 10,
+  "status": "cancelled",
+  "cancellationReason": "Taking a Leave"
+}
+
+//doctor schedule
+http://localhost:8081/api/appointments/schedule?doctorId=4&date=2025-08-25
+
+//get appointments
+
+->patient
+http://localhost:8081/api/appointments/patient/12
+
+->doctor
+http://localhost:8081/api/appointments/doctor/10
+
+
+
+******* Create Medical Record and Prescriptions ********
+//add record
+{
+  "patientId": 12,
+  "doctorId": 7,
+  "diagnosis": "Type 2 Diabetes",
+  "symptoms": "Frequent urination, increased thirst, fatigue",
+  "treatmentPlan": "Metformin, dietary changes, regular exercise",
+  "notes": "Patient advised to monitor blood sugar daily and return in 2 weeks.",
+  "recordType": "DIAGNOSTIC_REPORT"
+}
+
+//exception
+->only approved doctors can add medical records and prescriptions
+->change patientId or doctorID
+
+//update record
+{
+  "patientId": 12,
+  "doctorId": 7,
+  "diagnosis": "Type 2 Diabetes",
+  "symptoms": "Frequent urination, increased thirst, fatigue",
+  "treatmentPlan": "Metformin, dietary changes, regular exercise",
+  "notes": "Patient advised to monitor blood sugar daily and return in 2 weeks.",
+  "recordType": "DIAGNOSTIC_REPORT"
+}
+
+//exception
+->change recordId
+http://localhost:8081/api/records/1/update
+
+//get record by id
+http://localhost:8081/api/records/1
+->get all - http://localhost:8081/api/records
+
+//add prescription
+[
+  {
+    "recordEntryId": 4,
+    "prescriptionDate": "2025-08-25T14:15:00",
+    "medicationName": "Azithromycin",
+    "dosage": "500mg",
+    "frequency": "Once a day",
+    "duration": "3 days",
+    "instructions": "Take on an empty stomach"
+  },
+  {
+    "recordEntryId": 4,
+    "prescriptionDate": "2025-08-25T14:15:00",
+    "medicationName": "Pantoprazole",
+    "dosage": "40mg",
+    "frequency": "Once a day",
+    "duration": "5 days",
+    "instructions": "Take 30 minutes before breakfast"
+  }
+]
+
+
+//get prescriptions
+->get all prescriptions for patient - http://localhost:8081/api/prescriptions/patient/9
+http://localhost:8081/api/prescriptions
+
+
+
+******** Test Requests *******
+//add test requests
+{
+  "recordId": 2,
+  "testTypeId": 2,
+  "clinicalNotes": "Patient presented with persistent cough and mild fever. Ordered chest X-ray and sputum culture to rule out lower respiratory tract infection. Initial assessment suggests possible bronchitis. Awaiting lab results for confirmation."
+}
+
+
+//exception
+->change recordId or testTypeId
+
+//assign lab tech
+only approved Labtech's can be assigned
+->requestId - http://localhost:8081/api/test-requests/1/assign
+
+//get test request
+->Doctor's test-requests - http://localhost:8081/api/test-requests/doctor/10
+->All - http://localhost:8081/api/test-requests
+->by ID - http://localhost:8081/api/test-requests/1
+
+******** Diagnostic Report ********
+//add report/update report
+{
+  "requestId": 2,
+  "labTechId": 5,
+  "resultsSummary": "Liver enzymes slightly elevated, indicating mild hepatic stress.",
+  "detailedResults": "ALT: 55 U/L; AST: 48 U/L; ALP: 120 U/L; Bilirubin: 1.2 mg/dL"
+}
+
+{
+  "requestId": 3,
+  "labTechId": 6,
+  "resultsSummary": "High LDL cholesterol and borderline triglycerides.",
+  "detailedResults": "Total Cholesterol: 220 mg/dL; LDL: 150 mg/dL; HDL: 45 mg/dL; Triglycerides: 180 mg/dL"
+}
+
+
+//exception
+->change ID's
+->if same request ID, throw error 'report already generated'
+->if lab technician is not assigned before generating report, throw error
+
+
+//view report
+->patient report - http://localhost:8081/api/reports/view/9
+->Labtech report - http://localhost:8081/api/reports/labtech/8
+->get all - http://localhost:8081/api/reports
+
+
+
+********* Test Types & Departments *******
+if needed show
+
+//add/update test type
+{
+    "testName": "Liver Function Test (LFT)",
+    "description": "Evaluates liver enzymes and proteins to assess liver health.",
+    "cost": 450.5
+}
+
+
+{
+    "testName": "Blood Sugar (Fasting)",
+    "description": "Measures glucose levels after fasting to check for diabetes.",
+    "cost": 120.0
+}
+
+
+
+//exception -> all fields required
+
+//get all test types
+
+//add/update department
+{
+  "departmentName": "Oncology",
+  "description": "Focuses on the diagnosis and treatment of cancer.",
+  "servicesOffered": "Chemotherapy, Radiation Therapy, Cancer Screening, Tumor Biopsy",
+  "userType":"admin",
+  "adminId":3
+}
+
+//get departments
+->provides count of doctors and labtechs present in department
